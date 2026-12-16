@@ -468,19 +468,28 @@
     return '<div class="givre"></div>' + html;
   }
 
-  // Gouttes d'eau posées sur la vitre : elles grossissent et éclaircissent ce qu'il y a dessous
+  // Gouttes d'eau posées sur la vitre de l'iPad.
+  // Chaque goutte a une forme irrégulière ; sa taille (font-size) règle aussi ses reflets et son ombre (en em).
+  function formeGoutte() {
+    function v() { return hasard(42, 58).toFixed(0) + '%'; }
+    return v() + ' ' + v() + ' ' + v() + ' ' + v() + ' / ' + hasard(44, 54).toFixed(0) + '% ' +
+           hasard(44, 54).toFixed(0) + '% ' + hasard(50, 58).toFixed(0) + '% ' + hasard(50, 58).toFixed(0) + '%';
+  }
+
+  function uneGoutte(x, y, t, classe) {
+    return '<i class="' + classe + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;font-size:' + t.toFixed(1) +
+           'px;width:1em;height:' + hasard(0.9, 1.12).toFixed(2) + 'em;border-radius:' + formeGoutte() + '"></i>';
+  }
+
   function gouttesSurVitre() {
-    var html = '';
-    for (var i = 0; i < 40; i++) {
-      var t = Math.random() < 0.65 ? hasard(5, 10) : hasard(12, 24);   // beaucoup de petites, quelques grosses
-      var x = hasard(0, 100), y = hasard(4, 100);
-      if (t > 14 && Math.random() < 0.6) {   // traînée de ruissellement au-dessus des grosses gouttes
-        html += '<b class="trainee" style="left:calc(' + x.toFixed(1) + '% + ' + (t / 2 - 1.5).toFixed(1) + 'px);top:calc(' +
-                y.toFixed(1) + '% - ' + (t * hasard(2, 5)).toFixed(0) + 'px);height:' + (t * hasard(2, 5)).toFixed(0) + 'px"></b>';
-      }
-      html += '<i class="goutte" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + t.toFixed(1) +
-              'px;height:' + (t * hasard(1.05, 1.25)).toFixed(1) + 'px"></i>';
-    }
+    var html = '', i;
+    // bruine : une multitude de micro-gouttelettes
+    for (i = 0; i < 140; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(1.5, 3.5), 'goutte micro'); }
+    // petites et moyennes gouttes
+    for (i = 0; i < 34; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(5, 11), 'goutte'); }
+    for (i = 0; i < 9; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(12, 19), 'goutte'); }
+    // quelques grosses gouttes
+    for (i = 0; i < 4; i++) { html += uneGoutte(hasard(3, 97), hasard(3, 95), hasard(18, 27), 'goutte grosse'); }
     return html;
   }
 
