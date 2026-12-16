@@ -24,15 +24,17 @@ Rendus photoréalistes (Blender / Cycles), avec le cadre modélisé aux cotes ex
 Pour les refaire : `Blender -b -P apercus/3d/rendu.py -- jour` (ou `detail`, `soir`, `entree`).
 Les textures d'écran `apercus/3d/ecran-*.png` sont des captures de la page via `apercus/demo.html`.
 
-## Décors neige et pluie
+## Décors selon le temps
 
-Quand il neige ou qu'il pleut à l'heure en cours, l'écran prend un décor **fixe** (aucune animation, pour ménager le vieil iPad) :
+Selon le temps qu'il fait à l'heure en cours, l'écran prend un décor **fixe** (aucune animation, pour ménager le vieil iPad) :
 
-| Il neige | Il pleut |
-|---|---|
-| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) |
+| Il neige | Il pleut | Grand ciel bleu |
+|---|---|---|
+| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) | ![Soleil](apercus/images/ecran-soleil.png) |
 
-Pour les voir sans attendre la météo : ajouter `&effet=neige` ou `&effet=pluie` à l'adresse.
+Par grand beau temps (ciel dégagé, de jour), le fond devient un **ciel bleu** avec le soleil dans le coin et des blocs en verre dépoli.
+
+Pour les voir sans attendre la météo : ajouter `&effet=neige`, `&effet=pluie` ou `&effet=soleil` à l'adresse.
 
 ## Aperçus au mur (simulation 2D)
 

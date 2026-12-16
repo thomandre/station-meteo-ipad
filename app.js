@@ -493,6 +493,23 @@
     return html;
   }
 
+  // ----- Grand ciel bleu : soleil dans le coin, halo et rayons doux -----
+  function soleilDuCoin() {
+    var rayons = '';
+    for (var a = 0; a < 360; a += 15) {
+      var long = (a / 15) % 2 ? 230 : 300;
+      rayons += '<path d="M300 300 L' + (300 + long * Math.cos((a - 2.5) * Math.PI / 180)).toFixed(0) + ' ' +
+                (300 + long * Math.sin((a - 2.5) * Math.PI / 180)).toFixed(0) + ' L' +
+                (300 + long * Math.cos((a + 2.5) * Math.PI / 180)).toFixed(0) + ' ' +
+                (300 + long * Math.sin((a + 2.5) * Math.PI / 180)).toFixed(0) + ' Z"/>';
+    }
+    return '<div class="soleil-halo"></div>' +
+      '<svg class="soleil-rayons" viewBox="0 0 600 600"><defs><radialGradient id="ray">' +
+      '<stop offset="0.1" stop-color="#fff6d8" stop-opacity="0.35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>' +
+      '</radialGradient></defs><g fill="url(#ray)">' + rayons + '</g></svg>' +
+      '<div class="soleil-disque"></div>';
+  }
+
   function effetsMeteo(donnees) {
     var force = (location.search.match(/effet=([a-z]+)/) || [])[1];   // ?effet=neige ou ?effet=pluie
     var h = donnees.hourly, i = indexHeureCourante(donnees);
@@ -500,7 +517,9 @@
     var neige = force ? force === 'neige' : ((c >= 71 && c <= 77) || c === 85 || c === 86);
     var pluie = force ? force === 'pluie' :
       (!neige && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
-    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : '');
+    // grand ciel bleu : ciel dégagé ou peu nuageux, de jour
+    var soleil = force ? force === 'soleil' : (!neige && !pluie && c <= 1 && h.is_day[i] === 1);
+    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : (soleil ? 'soleil' : ''));
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
@@ -514,7 +533,7 @@
       calque.id = 'decor';
       document.body.appendChild(calque);
     }
-    calque.innerHTML = neige ? flocons() : (pluie ? gouttesSurVitre() : '');
+    calque.innerHTML = neige ? flocons() : (pluie ? gouttesSurVitre() : (soleil ? soleilDuCoin() : ''));
   }
 
   var dernieresDonnees = null;
