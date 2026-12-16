@@ -5,7 +5,7 @@ Une page web plein écran, pensée pour être lue de loin, qui affiche :
 - les **températures min/max d'aujourd'hui et de demain**, en grand ;
 - **s'il va pleuvoir** : « ☔ Pluie probable de 14h à 18h · 3,2 mm » ou « Pas de pluie prévue » ;
 - une courbe des températures et du risque de pluie sur les 24 prochaines heures ;
-- les prévisions sur 7 jours ;
+- les 7 jours suivants (à partir d’après-demain) ;
 - le **saint du jour**, « 🎉 Bonne fête Alice ! » et les **anniversaires de la famille** à venir.
 
 Les données viennent d'[Open-Meteo](https://open-meteo.com) (gratuit, sans compte ni clé, modèles de Météo-France inclus).

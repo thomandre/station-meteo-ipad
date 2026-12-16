@@ -114,7 +114,7 @@
   function urlPrevisions(lieu) {
     return 'https://api.open-meteo.com/v1/forecast' +
       '?latitude=' + lieu.lat + '&longitude=' + lieu.lon +
-      '&timezone=auto&forecast_days=7' +
+      '&timezone=auto&forecast_days=9' +   // aujourd'hui, demain + 7 jours
       '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,' +
       'precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max';
@@ -215,11 +215,12 @@
     return '<span class="' + classe + '">' + iconeVent() + vent + ' km/h</span>';
   }
 
-  function afficherSemaine(j) {
+  // Les 7 jours qui suivent les deux cartes (à partir d'après-demain)
+  function afficherSemaine(j, debut) {
     var html = '';
-    for (var k = 0; k < j.time.length; k++) {
+    for (var k = debut; k < Math.min(debut + 7, j.time.length); k++) {
       var d = dateDuJour(j.time[k]);
-      var nom = k === 0 ? 'Auj.' : JOURS_COURTS[d.getDay()] + ' ' + d.getDate();
+      var nom = JOURS_COURTS[d.getDay()] + ' ' + d.getDate();
       var proba = j.precipitation_probability_max[k];
       html += '<div class="jour">' +
         '<div class="nom">' + nom + '</div>' +
@@ -359,7 +360,7 @@
     if (k < 0) { k = 0; }
     afficherCarte(0, Math.min(k, donnees.daily.time.length - 1), donnees);
     afficherCarte(1, Math.min(k + 1, donnees.daily.time.length - 1), donnees);
-    afficherSemaine(donnees.daily);
+    afficherSemaine(donnees.daily, k + 2);
     afficherGraphique(donnees); // en dernier : sa taille dépend du reste de la page
   }
 
