@@ -199,6 +199,10 @@
     $('r-ville').value = lire(CLE_VILLE, '') || '';
     marquerActif($('r-saints'), modeSaints());
     marquerActif($('r-animations'), lire('meteo-animations', 'oui') === 'non' ? 'non' : 'oui');
+    marquerActif($('r-effets'), lire('meteo-effets', 'auto'));
+    var verdict = lire('meteo-perf', '');
+    $('r-effets-note').textContent = verdict === 'leger' ? 'Mesure automatique : cet iPad est un peu juste, version allégée.'
+      : (verdict === 'complet' ? 'Mesure automatique : l’iPad est assez rapide, version complète.' : 'La fluidité sera mesurée à la première bourrasque de vent.');
     afficherListe();
     $('reglages').className = '';
   }
@@ -253,6 +257,16 @@
   $('r-recharger').addEventListener('click', function () { window.location.reload(); });
   $('r-ajouter').addEventListener('click', ajouter);
   $('r-ville-ok').addEventListener('click', enregistrerVille);
+  $('r-effets').addEventListener('click', function (e) {
+    var v = valeurTouchee(e);
+    if (!v) { return; }
+    ecrire('meteo-effets', v);
+    if (v === 'auto') { ecrire('meteo-perf', null); $('r-effets-note').textContent = 'La fluidité sera mesurée à la prochaine bourrasque de vent.'; }
+    marquerActif($('r-effets'), v);
+    var ev = document.createEvent('Event');
+    ev.initEvent('meteo:effets', false, false);
+    document.dispatchEvent(ev);
+  });
   $('r-animations').addEventListener('click', function (e) {
     var v = valeurTouchee(e);
     if (!v) { return; }

@@ -825,6 +825,38 @@
     try { choix = JSON.parse(localStorage.getItem('meteo-animations')); } catch (e) { /* ignoré */ }
     return choix !== 'non' && !reduit;
   }
+  // ----- Mode allégé automatique -----
+  // Réglage « Effets » : auto (par défaut), complet ou leger. En auto, la première bourrasque mesure la fluidité.
+  function lireRéglage(cle, defaut) {
+    try { var v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; } catch (e) { return defaut; }
+  }
+  function modeLeger() {
+    var choix = lireRéglage('meteo-effets', 'auto');
+    if (choix === 'leger') { return true; }
+    if (choix === 'complet') { return false; }
+    return lireRéglage('meteo-perf', '') === 'leger';
+  }
+  function mesurerFluidite(duree, rappel) {
+    var debut = null, precedent = 0, images = 0, acoups = 0;
+    function image(t) {
+      if (debut === null) { debut = t; precedent = t; }
+      else { images++; if (t - precedent > 50) { acoups++; } precedent = t; }
+      if (t - debut < duree) { window.requestAnimationFrame(image); }
+      else { rappel(images / ((t - debut) / 1000), acoups); }
+    }
+    window.requestAnimationFrame(image);
+  }
+  function verdictFluidite() {
+    if (lireRéglage('meteo-effets', 'auto') !== 'auto' || lireRéglage('meteo-perf', '')) { return; }   // déjà décidé
+    setTimeout(function () {
+      mesurerFluidite(3000, function (ips, acoups) {
+        var leger = ips < 40 || acoups >= 4;
+        try { localStorage.setItem('meteo-perf', JSON.stringify(leger ? 'leger' : 'complet')); } catch (e) { /* ignoré */ }
+        if (leger && document.body.className.indexOf('leger') < 0) { document.body.className += ' leger'; }
+      });
+    }, 300);
+  }
+
   var minuterieBourrasque = null, finBourrasque = null, numeroBourrasque = 0;
 
   // @keyframes avec et sans préfixe -webkit- (Safari iOS 12)
@@ -891,7 +923,9 @@
     }
 
     // b) feuilles qui traversent l'écran, sur trois plans (fond, milieu, premier plan)
-    var plans = [['loin', 4, 14, 20, 7, 9.5], ['milieu', 5, 26, 40, 4.5, 7], ['proche', 2, 62, 84, 2.4, 3.4]];
+    var leger = modeLeger();
+    var plans = leger ? [['milieu', 3, 26, 40, 4.5, 7]]
+                      : [['loin', 4, 14, 20, 7, 9.5], ['milieu', 5, 26, 40, 4.5, 7], ['proche', 2, 62, 84, 2.4, 3.4]];
     var k = 0;
     for (var p = 0; p < plans.length; p++) {
       var pl = plans[p];
@@ -940,6 +974,7 @@
     style.textContent = css;
     zone.innerHTML = html;
     el.className = 'en-cours';
+    verdictFluidite();
     clearTimeout(finBourrasque);
     finBourrasque = setTimeout(function () {   // fin : plus aucune animation ; les feuilles arrivées restent posées
       el.className = '';
@@ -956,6 +991,7 @@
     }, 2500);
   }
   window.lancerBourrasque = lancerBourrasque;   // pour les essais
+  document.addEventListener('meteo:effets', function () { if (dernieresDonnees) { afficher(dernieresDonnees, dernierLieu); } });
 
   // Choisit le décor selon le temps de l'heure en cours. ?effet=… force un décor (pour les essais).
   function effetsMeteo(donnees) {
@@ -985,7 +1021,7 @@
     else if (jour && c <= 1) { fond = 'soleil'; }
     else if (!jour && c <= 1) { fond = 'nuit'; }
     var vent = force ? force === 'vent' : ventFort;
-    document.body.className = fond + (vent ? ' vent' : '');
+    document.body.className = fond + (vent ? ' vent' : '') + (modeLeger() ? ' leger' : '');
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var b = 0; b < blocs.length; b++) {

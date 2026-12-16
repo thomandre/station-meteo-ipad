@@ -42,6 +42,8 @@ Les cartes Aujourd'hui / Demain affichent aussi « 🧊 Risque de verglas » et 
 
 Par grand vent, une **bourrasque animée** (feuilles qui traversent l'écran en tournoyant) passe toutes les 1 à 2 minutes pendant quelques secondes, puis tout s'arrête : l'iPad ne travaille que brièvement. Les animations se coupent dans les réglages ⚙︎ (« Animations : désactivées »).
 
+**Mode allégé automatique** : pendant la première bourrasque, la page mesure sa fluidité. Si l'iPad décroche (moins de ~40 images/s ou des à-coups), elle passe d'elle-même en version allégée : bourrasques à 3 feuilles sans flou ni ombre, gouttes de pluie sans effet loupe, blocs sans verre dépoli. Le réglage ⚙︎ « Effets : Auto / Complets / Allégés » permet de forcer un mode ou de relancer la mesure (Auto).
+
 Pour voir un décor sans attendre la météo, ajouter à l'adresse `&effet=` suivi de `neige`, `pluie`, `soleil`, `verglas`, `orage`, `brouillard`, `nuit`, `dore`, `arc` ou `vent`.
 
 ## Aperçus au mur (simulation 2D)

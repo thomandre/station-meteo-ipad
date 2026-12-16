@@ -17,6 +17,8 @@
     localStorage.setItem('meteo-annivs', JSON.stringify(annivs));
     localStorage.setItem('meteo-saints', JSON.stringify('tous'));
     localStorage.removeItem('meteo-ville');
+    var effets = (location.search.match(/effets=([a-z]+)/) || [])[1];   // &effets=leger pour tester la version allégée
+    if (effets) { localStorage.setItem('meteo-effets', JSON.stringify(effets)); } else { localStorage.removeItem('meteo-effets'); }
   } catch (e) {}
   // Cadre de taille fixe 1024 x 768 (évite les redimensionnements de Chrome sans interface)
   document.write('<style>html,body{margin:0;background:#0b1220;overflow:hidden}</style>' +

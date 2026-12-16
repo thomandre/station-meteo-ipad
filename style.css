@@ -467,3 +467,11 @@ body.nuit #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies cou
 @media (prefers-reduced-motion: reduce) { .en-cours * { -webkit-animation: none !important; animation: none !important; } }
 /* feuille qui arrive et se pose : son ombre finit comme celle des feuilles posées */
 .volante.arrivee .ombre { margin: 4px 0 0 2px; opacity: 0.45; -webkit-filter: brightness(0) blur(1.5px); filter: brightness(0) blur(1.5px); }
+
+/* Mode allégé (iPad un peu juste) : pas de flou en mouvement, pas d'effet loupe, pas de verre dépoli */
+body.leger .goutte { -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.leger .feuille { -webkit-filter: none; filter: none; }
+body.leger .volante .ombre { display: none; }
+body.leger.soleil .carte, body.leger.soleil #bloc-horaire, body.leger.soleil #semaine {
+  -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 24, 48, 0.82);
+}
