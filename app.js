@@ -666,7 +666,7 @@
       var proximite = Math.max(0, 1 - Math.abs(cxr - xt) / 0.75);
       var rx = 0.8 * cr[2] * r * Math.max(0.35, Math.sqrt(Math.max(0, 1 - cxr * cxr - cyr * cyr * 0.3)));
       relief += '<ellipse cx="' + X(cxr) + '" cy="' + Y(cyr) + '" rx="' + rx.toFixed(2) + '" ry="' + (0.8 * cr[2] * r).toFixed(2) +
-                '" fill="url(#' + (croissante ? 'cratere-d' : 'cratere-g') + ')" opacity="' + (0.06 + 0.5 * proximite).toFixed(2) + '"/>';
+                '" fill="url(#' + (croissante ? 'cratere-d' : 'cratere-g') + ')" opacity="' + (0.03 + 0.28 * proximite).toFixed(2) + '"/>';
     }
     detail += '<g filter="url(#fondu-lune)">' + relief + '</g>';
     detail += points + '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) +
@@ -689,7 +689,7 @@
       '<linearGradient id="cratere-g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.5"/>' +
       '<stop offset="0.4" stop-color="#c2bcac" stop-opacity="0.15"/><stop offset="0.75" stop-color="#6f6a60" stop-opacity="0.45"/>' +
       '<stop offset="1" stop-color="#5a564d" stop-opacity="0.55"/></linearGradient>' +
-      '<filter id="fondu-lune"><feGaussianBlur stdDeviation="' + (r * 0.008).toFixed(2) + '"/></filter>' +
+      '<filter id="fondu-lune"><feGaussianBlur stdDeviation="' + (r * 0.012).toFixed(2) + '"/></filter>' +
       '<radialGradient id="eclat-lune"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.3" stop-color="#fffdf5" stop-opacity="0.45"/>' +
       '<stop offset="1" stop-color="#fffdf5" stop-opacity="0"/></radialGradient>' +
       '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (12 / r).toFixed(3) +
