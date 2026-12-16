@@ -136,6 +136,29 @@
 
     el.className = classe;
     el.innerHTML = morceaux.join(' &nbsp;·&nbsp; ');
+    afficherConfettis(duJour.length > 0);
+  }
+
+  // Confettis figés le jour d'un anniversaire
+  function afficherConfettis(oui) {
+    var el = $('confettis');
+    if (!el) {
+      el = document.createElement('div');
+      el.id = 'confettis';
+      document.body.appendChild(el);
+    }
+    if (!oui) { el.innerHTML = ''; return; }
+    var couleurs = ['#ffcf6b', '#ff6b8b', '#6bd3ff', '#9bff8a', '#c58bff', '#ff9f5a'], html = '';
+    for (var i = 0; i < 55; i++) {
+      var x = Math.random() * 100, y = Math.pow(Math.random(), 3.2) * 100;   // surtout en haut, autour du bandeau
+      var rond = Math.random() < 0.3, l = 5 + Math.random() * 6;
+      html += '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + (rond ? l * 0.8 : l).toFixed(1) +
+              'px;height:' + (rond ? l * 0.8 : l * 0.45).toFixed(1) + 'px;background:' + couleurs[i % couleurs.length] +
+              ';border-radius:' + (rond ? '50%' : '1px') + ';-webkit-transform:rotate(' + Math.floor(Math.random() * 180) +
+              'deg);transform:rotate(' + Math.floor(Math.random() * 180) + 'deg);opacity:' + (0.55 + Math.random() * 0.4).toFixed(2) +
+              '"></i>';
+    }
+    el.innerHTML = html;
   }
 
   // ---------- Panneau de réglages ----------
@@ -226,6 +249,7 @@
 
   $('reglages-btn').addEventListener('click', ouvrir);
   $('r-fermer').addEventListener('click', fermer);
+  $('r-recharger').addEventListener('click', function () { window.location.reload(); });
   $('r-ajouter').addEventListener('click', ajouter);
   $('r-ville-ok').addEventListener('click', enregistrerVille);
   $('r-saints').addEventListener('click', function (e) {

@@ -364,3 +364,73 @@ body.verglas .carte, body.verglas #bloc-horaire, body.verglas #semaine {
   -webkit-filter: drop-shadow(0 0 1px rgba(200, 235, 255, 0.35)); filter: drop-shadow(0 0 1px rgba(200, 235, 255, 0.35));
 }
 .givre-verglas { opacity: 0.25; }
+
+/* Blocs en verre teinté pour les décors « ciel » (le fond reste visible à travers) */
+body.orage .carte, body.orage #bloc-horaire, body.orage #semaine,
+body.arc .carte, body.arc #bloc-horaire, body.arc #semaine,
+body.dore .carte, body.dore #bloc-horaire, body.dore #semaine,
+body.brouillard .carte, body.brouillard #bloc-horaire, body.brouillard #semaine {
+  background: rgba(12, 20, 38, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+body.arc #decor, body.dore #decor, body.nuit #decor, body.orage #decor { z-index: 0; }
+body.arc main, body.arc #entete, body.dore main, body.dore #entete,
+body.nuit main, body.nuit #entete, body.orage main, body.orage #entete { position: relative; z-index: 1; }
+body.arc #entete, body.dore #entete { text-shadow: 0 1px 3px rgba(5, 20, 50, 0.65); }
+
+/* Nuit étoilée */
+body.nuit { background: #070d1c; background: linear-gradient(#050a17, #0b1730 60%, #132447); }
+.etoile { position: absolute; display: block; border-radius: 50%; background: #fff; }
+.etoile.brillante { box-shadow: 0 0 4px 1px rgba(220, 230, 255, 0.6); }
+.lune { position: absolute; }
+
+/* Brouillard */
+body.brouillard { background: #1b222b; background: linear-gradient(#141a22, #232b35 60%, #3a434d); }
+.brume {
+  position: absolute; left: -10%; width: 120%; bottom: -5%; height: 70%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='600' height='300'><filter id='b'><feTurbulence type='fractalNoise' baseFrequency='0.004 0.012' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0.9  0 0 0 0 0.92  0 0 0 0 0.95  0 0 0 1.6 -0.35'/></filter><rect width='600' height='300' filter='url(%23b)'/></svg>");
+  background-size: 100% 100%;
+  -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%);
+  opacity: 0.38;
+}
+.brume2 { bottom: 20%; height: 50%; opacity: 0.16; -webkit-transform: scaleX(-1); transform: scaleX(-1); }
+
+/* Orage */
+body.orage { background: #120f1f; background: linear-gradient(#0d0b18, #1d1630 55%, #2a2140); }
+.lueur-orage {
+  position: absolute; top: -20%; left: 45%; width: 70%; height: 90%; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(190, 170, 255, 0.28), rgba(150, 120, 255, 0.08) 45%, rgba(150, 120, 255, 0) 70%);
+}
+.eclair { position: absolute; top: 0; left: 0; fill: none; stroke: #f3eeff; stroke-linejoin: round; stroke-linecap: round;
+  -webkit-filter: drop-shadow(0 0 6px rgba(200, 180, 255, 0.9)); filter: drop-shadow(0 0 6px rgba(200, 180, 255, 0.9)); }
+.carte .orage { color: #d7c8ff; font-weight: 600; }
+
+/* Grand vent (se superpose aux autres décors) */
+#decor-vent { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
+.traits-vent { position: absolute; top: 0; left: 0; fill: none; stroke: rgba(230, 240, 255, 0.22); stroke-width: 2; stroke-linecap: round; }
+.feuille { position: absolute; display: block; opacity: 0.92;
+  -webkit-filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4)); filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4)); }
+
+/* Arc-en-ciel : ciel bleu, arc à l'opposé du soleil */
+body.arc { background: #2a6dbd; background: linear-gradient(#1d5aa6 0%, #3478c6 45%, #6aa8e6 100%); }
+.arc-en-ciel { position: absolute; top: 0; left: 0; fill: none; stroke-width: 9; opacity: 0.32;
+  -webkit-filter: blur(3px); filter: blur(3px); }
+
+/* Heure dorée */
+body.dore { background: #3a3f78; background: linear-gradient(#27306a 0%, #6a4f86 35%, #d27a62 72%, #f2b06a 100%); }
+.soleil-bas {
+  position: absolute; right: -180px; bottom: -220px; width: 760px; height: 760px; border-radius: 50%;
+  background: radial-gradient(circle, #fffbe8 0, #ffe2a0 9%, rgba(255, 190, 120, 0.85) 18%,
+              rgba(255, 150, 100, 0.35) 36%, rgba(255, 150, 100, 0) 62%);
+}
+
+/* Confettis le jour d'un anniversaire */
+#confettis { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 6; }
+#confettis i { position: absolute; display: block; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+
+/* Nuit : blocs plus transparents pour voir les étoiles et la lune */
+body.nuit .carte, body.nuit #bloc-horaire, body.nuit #semaine {
+  background: rgba(10, 18, 36, 0.58); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* Heure dorée : blocs un peu plus transparents pour laisser voir le soleil bas */
+body.dore .carte, body.dore #bloc-horaire, body.dore #semaine { background: rgba(20, 18, 40, 0.62); }

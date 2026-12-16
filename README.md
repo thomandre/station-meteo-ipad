@@ -28,17 +28,19 @@ Les textures d'écran `apercus/3d/ecran-*.png` sont des captures de la page via 
 
 Selon le temps qu'il fait à l'heure en cours, l'écran prend un décor **fixe** (aucune animation, pour ménager le vieil iPad) :
 
-| Il neige | Il pleut |
-|---|---|
-| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) |
-| **Grand ciel bleu** | **Verglas** |
-| ![Soleil](apercus/images/ecran-soleil.png) | ![Verglas](apercus/images/ecran-verglas.png) |
+| Neige | Pluie | Grand ciel bleu |
+|---|---|---|
+| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) | ![Soleil](apercus/images/ecran-soleil.png) |
+| **Verglas** | **Orage** | **Brouillard** |
+| ![Verglas](apercus/images/ecran-verglas.png) | ![Orage](apercus/images/ecran-orage.png) | ![Brouillard](apercus/images/ecran-brouillard.png) |
+| **Nuit étoilée** (vraie phase de la lune) | **Heure dorée** (lever / coucher) | **Arc-en-ciel** (soleil après une averse) |
+| ![Nuit](apercus/images/ecran-nuit.png) | ![Heure dorée](apercus/images/ecran-dore.png) | ![Arc-en-ciel](apercus/images/ecran-arc.png) |
+| **Grand vent** (se superpose aux autres) | **Anniversaire** (confettis) | |
+| ![Vent](apercus/images/ecran-vent.png) | ![Anniversaire](apercus/images/ecran-anniversaire.png) | |
 
-Par grand beau temps (ciel dégagé, de jour), le fond devient un **ciel bleu** avec le soleil dans le coin et des blocs en verre dépoli.
+Les cartes Aujourd'hui / Demain affichent aussi « 🧊 Risque de verglas » et « ⚡ Orages » quand c'est prévu.
 
-En cas de **verglas** (pluie verglaçante, ou pluie/bruine par température proche de 0 °C ou négative), les cartes Aujourd'hui / Demain affichent « 🧊 Risque de verglas » et, si c'est pour maintenant, l'écran prend un décor de vitre gelée.
-
-Pour les voir sans attendre la météo : ajouter `&effet=neige`, `&effet=pluie`, `&effet=soleil` ou `&effet=verglas` à l'adresse.
+Pour voir un décor sans attendre la météo, ajouter à l'adresse `&effet=` suivi de `neige`, `pluie`, `soleil`, `verglas`, `orage`, `brouillard`, `nuit`, `dore`, `arc` ou `vent`.
 
 ## Aperçus au mur (simulation 2D)
 
@@ -104,7 +106,8 @@ Les notifications sont masquées tant que l'Accès guidé est actif.
 - Supprimer ou désactiver les comptes inutiles (iCloud, mail) pour éviter les demandes de mot de passe.
 - Après une **coupure de courant** ou un redémarrage, l'Accès guidé n'est pas relancé : ouvrir l'app Météo et refaire un triple-clic.
 
-La page se met à jour toute seule toutes les 15 minutes et se recharge entièrement toutes les 6 heures.
+La page se met à jour toute seule : la météo toutes les 15 minutes, et une **nouvelle version de l'application** est détectée et chargée automatiquement dans les 20 minutes qui suivent sa publication (plus un rechargement complet toutes les 6 heures).
+Un bouton « Recharger la page » est aussi disponible dans les réglages ⚙︎.
 Si le Wi-Fi tombe, elle garde les dernières données et l'affiche en orange en haut à droite.
 Toucher l'heure de mise à jour force l'actualisation.
 
