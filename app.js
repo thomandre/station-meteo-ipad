@@ -541,15 +541,15 @@
     }
     var i, coins = [[0, 0, Math.PI / 4], [W, 0, 3 * Math.PI / 4], [0, H, -Math.PI / 4], [W, H, -3 * Math.PI / 4]];
     for (i = 0; i < coins.length; i++) {
-      for (var r = 0; r < 3; r++) { germe(coins[i][0], coins[i][1], coins[i][2], 1.25); }
+      for (var r = 0; r < 3; r++) { germe(coins[i][0], coins[i][1], coins[i][2], 0.95); }
     }
     // quelques cristaux plus petits le long des bords (pas au milieu de l'écran)
-    for (i = 0; i < 4; i++) { germe(hasard(0, W), 0, Math.PI / 2, 0.5); germe(hasard(0, W), H, -Math.PI / 2, 0.45); }
-    for (i = 0; i < 3; i++) { germe(0, hasard(0, H), 0, 0.55); germe(W, hasard(0, H), Math.PI, 0.55); }
+    for (i = 0; i < 3; i++) { germe(hasard(0, W), 0, Math.PI / 2, 0.4); germe(hasard(0, W), H, -Math.PI / 2, 0.35); }
+    for (i = 0; i < 2; i++) { germe(0, hasard(0, H), 0, 0.4); germe(W, hasard(0, H), Math.PI, 0.4); }
     return '<svg class="givre-fougere" width="' + W + '" height="' + H + '">' +
-      '<path d="' + traits[0] + '" stroke-width="1.5" stroke-opacity="0.5"/>' +
-      '<path d="' + traits[1] + '" stroke-width="1" stroke-opacity="0.38"/>' +
-      '<path d="' + traits[2] + '" stroke-width="0.7" stroke-opacity="0.28"/></svg>' +
+      '<path d="' + traits[0] + '" stroke-width="1.3" stroke-opacity="0.34"/>' +
+      '<path d="' + traits[1] + '" stroke-width="0.9" stroke-opacity="0.26"/>' +
+      '<path d="' + traits[2] + '" stroke-width="0.6" stroke-opacity="0.18"/></svg>' +
       '<div class="givre givre-verglas"></div>';
   }
 
