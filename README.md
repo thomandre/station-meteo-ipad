@@ -5,19 +5,22 @@ Une page web plein écran, pensée pour être lue de loin, qui affiche :
 - les **températures min/max d'aujourd'hui et de demain**, en grand ;
 - **s'il va pleuvoir** : « ☔ Pluie probable de 14h à 18h · 3,2 mm » ou « Pas de pluie prévue » ;
 - une courbe des températures et du risque de pluie sur les 24 prochaines heures ;
-- les prévisions sur 7 jours.
+- les prévisions sur 7 jours ;
+- le **saint du jour**, « 🎉 Bonne fête Alice ! » et les **anniversaires de la famille** à venir.
 
 Les données viennent d'[Open-Meteo](https://open-meteo.com) (gratuit, sans compte ni clé, modèles de Météo-France inclus).
 Le code est volontairement simple (HTML, CSS et JavaScript, sans dépendance) pour tourner sur Safari iOS 12.
 
-## Choisir le lieu
+## Réglages (roue ⚙︎ en haut à droite)
 
-Le lieu se règle dans l'adresse de la page :
+- **Ville** : par exemple « Nantes ». Ce réglage passe avant celui de l'adresse.
+- **Fêtes du jour** : afficher le saint du jour tous les jours, seulement « Bonne fête » pour les prénoms de la famille, ou rien.
+- **Anniversaires** : prénom, jour, mois et, si on veut, année de naissance pour afficher l'âge. Le jour J, un bandeau « Joyeux anniversaire » s'affiche. Sinon, l'en-tête montre ceux des 30 prochains jours.
 
-- `index.html?ville=Nantes`
-- `index.html?lat=47.218&lon=-1.553&nom=Maison` : coordonnées GPS exactes, plus précis qu'un nom de ville
+Ces réglages sont enregistrés **uniquement sur l'iPad**, dans la mémoire de Safari. Ils ne sont pas dans le dépôt GitHub, qui est public.
+Effacer les données de Safari les supprime.
 
-Sans paramètre, la page affiche Paris.
+On peut aussi choisir le lieu dans l'adresse : `?ville=Nantes` ou `?lat=47.218&lon=-1.553&nom=Maison`.
 
 ## Mettre la page en ligne
 
@@ -29,16 +32,42 @@ Sans paramètre, la page affiche Paris.
 **Option 2, un ordinateur ou un Raspberry Pi de la maison**
 `python3 -m http.server 8000` dans ce dossier, puis ouvrir `http://<ip-de-la-machine>:8000/?ville=Nantes` sur l'iPad.
 
-## Préparer l'iPad
+## Bloquer l'iPad sur l'écran météo (iOS 12)
 
-1. Ouvrir l'adresse dans Safari, puis *Partager → Sur l'écran d'accueil*. L'icône lance la page en plein écran, sans barre Safari.
-2. *Réglages → Luminosité et affichage → Verrouillage automatique : Jamais*.
-3. Pour verrouiller l'iPad sur la page : *Réglages → Accessibilité → Accès guidé* (activer, puis triple-clic sur le bouton home).
-4. Réduire la luminosité de moitié environ : l'écran se lit encore très bien et s'use moins.
+**1. Installer la page en « app »**
+Ouvrir l'adresse dans Safari, puis *Partager (carré avec flèche) → Sur l'écran d'accueil → Ajouter*.
+Lancer ensuite la page depuis cette icône : elle s'ouvre en plein écran, sans barre Safari.
+Faire les réglages (ville, anniversaires) depuis cette icône, car Safari et l'icône n'ont pas la même mémoire.
+
+**2. Empêcher la mise en veille**
+*Réglages → Luminosité et affichage → Verrouillage automatique → Jamais*.
+
+**3. Activer l'Accès guidé (le vrai « mode kiosque »)**
+1. *Réglages → Général → Accessibilité → Accès guidé* : activer.
+2. *Réglages des codes → Définir le code d'Accès guidé* : choisir un code à 6 chiffres et le noter.
+3. *Limites de temps* : rien. *Raccourci d'accessibilité* : vérifier que « Accès guidé » est coché.
+4. Ouvrir l'app Météo depuis l'écran d'accueil, puis **triple-cliquer sur le bouton home**.
+5. Toucher *Options* en bas à gauche :
+   - **Boutons Veille/Verrouillage** : désactivé (empêche d'éteindre l'écran) ;
+   - **Boutons de volume** : désactivé ;
+   - **Mouvement** : désactivé (bloque l'écran dans son orientation actuelle, à faire en paysage) ;
+   - **Clavier** : activé (nécessaire pour les réglages) ;
+   - **Toucher** : activé pour garder la roue ⚙︎, ou désactivé pour un écran purement décoratif ;
+   - **Limite de temps** : désactivé.
+6. Toucher *Commencer*.
+
+Pour sortir de l'Accès guidé : triple-clic sur le bouton home, puis le code.
+Les notifications sont masquées tant que l'Accès guidé est actif.
+
+**4. Petits réglages en plus**
+- *Réglages → Général → Accessibilité → Adaptation de l'affichage → Luminosité automatique* : activé, pour que l'écran baisse dans une pièce sombre.
+- *Réglages → Ne pas déranger* : activé, au cas où l'iPad sort de l'Accès guidé.
+- Supprimer ou désactiver les comptes inutiles (iCloud, mail) pour éviter les demandes de mot de passe.
+- Après une **coupure de courant** ou un redémarrage, l'Accès guidé n'est pas relancé : ouvrir l'app Météo et refaire un triple-clic.
 
 La page se met à jour toute seule toutes les 15 minutes et se recharge entièrement toutes les 6 heures.
 Si le Wi-Fi tombe, elle garde les dernières données et l'affiche en orange en haut à droite.
-Un toucher sur l'en-tête force l'actualisation.
+Toucher l'heure de mise à jour force l'actualisation.
 
 ## Le cadre mural (impression 3D)
 

@@ -80,6 +80,9 @@
 
   function trouverLieu() {
     var q = new URLSearchParams(window.location.search);
+    // La ville réglée sur l'iPad (roue ⚙︎) passe avant celle de l'adresse
+    var villeReglee = lireStockage('meteo-ville');
+    if (villeReglee) { return lieuDepuisVille(villeReglee); }
     var lat = parseFloat(q.get('lat'));
     var lon = parseFloat(q.get('lon'));
     if (!isNaN(lat) && !isNaN(lon)) {
@@ -87,7 +90,10 @@
     }
     var ville = q.get('ville');
     if (!ville) { return Promise.resolve(LIEU_PAR_DEFAUT); }
+    return lieuDepuisVille(ville);
+  }
 
+  function lieuDepuisVille(ville) {
     var cle = 'meteo-lieu:' + ville.toLowerCase();
     var connu = lireStockage(cle);
     if (connu) { return Promise.resolve(connu); }
@@ -348,8 +354,11 @@
   if (cache) { afficher(cache.donnees, cache.lieu); }
   actualiser();
 
-  // Toucher l'en-tête = actualiser
-  $('entete').addEventListener('click', function () { etat('Actualisation…'); actualiser(); });
+  // Toucher l'heure de mise à jour = actualiser
+  $('etat').addEventListener('click', function () { etat('Actualisation…'); actualiser(); });
+
+  // Ville changée dans les réglages (anniversaires.js)
+  document.addEventListener('meteo:ville', function () { etat('Actualisation…'); actualiser(); });
 
   // Redessiner le graphique si l'iPad pivote
   var redim = null;

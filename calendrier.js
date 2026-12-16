@@ -1,0 +1,223 @@
+/*
+ * Saint du jour, anniversaires de la famille + panneau de réglages (roue ⚙︎).
+ * Tout est enregistré sur l'iPad (localStorage de Safari), jamais envoyé ailleurs.
+ * JavaScript ES5 pour Safari iOS 12.
+ */
+(function () {
+  'use strict';
+
+  var CLE_ANNIVS = 'meteo-annivs';
+  var CLE_VILLE = 'meteo-ville';
+  var CLE_SAINTS = 'meteo-saints'; // 'tous' (défaut), 'famille' ou 'aucun'
+  var HORIZON_JOURS = 30;
+  var MAX_AFFICHES = 3;
+  var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
+              'août', 'septembre', 'octobre', 'novembre', 'décembre'];
+  var MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.',
+                     'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+  function $(id) { return document.getElementById(id); }
+
+  function lire(cle, defaut) {
+    try { var v = localStorage.getItem(cle); return v ? JSON.parse(v) : defaut; }
+    catch (e) { return defaut; }
+  }
+  function ecrire(cle, valeur) {
+    try {
+      if (valeur === null) { localStorage.removeItem(cle); }
+      else { localStorage.setItem(cle, JSON.stringify(valeur)); }
+    } catch (e) { /* ignoré */ }
+  }
+
+  function echapper(t) {
+    return String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function annivs() { return lire(CLE_ANNIVS, []); }
+
+  // ---------- Calcul des prochains anniversaires ----------
+
+  function estBissextile(a) { return (a % 4 === 0 && a % 100 !== 0) || a % 400 === 0; }
+
+  // Date de l'anniversaire pour une année donnée (29 février -> 28 les autres années)
+  function dateAnniv(p, annee) {
+    var j = p.j;
+    if (p.m === 2 && j === 29 && !estBissextile(annee)) { j = 28; }
+    return new Date(annee, p.m - 1, j);
+  }
+
+  function prochains() {
+    var maintenant = new Date();
+    var aujourdHui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
+    var liste = annivs().map(function (p) {
+      var d = dateAnniv(p, aujourdHui.getFullYear());
+      if (d < aujourdHui) { d = dateAnniv(p, aujourdHui.getFullYear() + 1); }
+      var dans = Math.round((d - aujourdHui) / 86400000);
+      var age = p.a ? d.getFullYear() - p.a : null;
+      return { nom: p.nom, date: d, dans: dans, age: age };
+    });
+    liste.sort(function (x, y) { return x.dans - y.dans; });
+    return liste;
+  }
+
+  function quand(x) {
+    if (x.dans === 1) { return 'demain'; }
+    if (x.dans < 7) { return 'dans ' + x.dans + ' jours'; }
+    return 'le ' + x.date.getDate() + ' ' + MOIS_COURTS[x.date.getMonth()];
+  }
+
+  // ---------- Saint du jour ----------
+
+  function sansAccents(t) {
+    return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  }
+
+  // "Sts Pierre et Paul" -> ["pierre", "paul"] ; "Noël" -> []
+  function prenomsDuSaint(saint) {
+    var m = /^Ste?s? (.*)$/.exec(saint);
+    if (!m) { return []; }
+    return m[1].split(/, | et /).map(function (n) { return sansAccents(n.split(' ')[0]); });
+  }
+
+  function saintDuJour() {
+    var d = new Date();
+    return (typeof SAINTS !== 'undefined') ? SAINTS[d.getMonth()][d.getDate() - 1] : '';
+  }
+
+  function modeSaints() {
+    var v = lire(CLE_SAINTS, 'tous');
+    return (v === 'famille' || v === 'aucun') ? v : 'tous';
+  }
+
+  // Membres de la famille dont c'est la fête aujourd'hui
+  function fetesDuJour(saint) {
+    var prenoms = prenomsDuSaint(saint);
+    var vus = {};
+    return annivs().filter(function (p) {
+      var cle = sansAccents(p.nom.split(' ')[0]);
+      if (vus[cle] || prenoms.indexOf(cle) < 0) { return false; }
+      vus[cle] = true;
+      return true;
+    }).map(function (p) { return p.nom.split(' ')[0]; });
+  }
+
+  function afficherBandeau() {
+    var el = $('annivs');
+    var morceaux = [];
+    var classe = '';
+
+    var mode = modeSaints();
+    if (mode !== 'aucun') {
+      var saint = saintDuJour();
+      var fetes = fetesDuJour(saint);
+      if (fetes.length) {
+        classe = 'fete';
+        morceaux.push('🎉 Bonne fête ' + fetes.map(echapper).join(' et ') + ' !');
+      } else if (saint && mode === 'tous') {
+        morceaux.push('<span class="saint">' + echapper(saint) + '</span>');
+      }
+    }
+
+    var liste = prochains();
+    var duJour = liste.filter(function (x) { return x.dans === 0; });
+    if (duJour.length) {
+      classe = 'fete';
+      morceaux.unshift('🎂 Joyeux anniversaire ' + duJour.map(function (x) {
+        return echapper(x.nom) + (x.age ? ' (' + x.age + ' ans)' : '');
+      }).join(' et ') + ' !');
+    } else {
+      var bientot = liste.filter(function (x) { return x.dans <= HORIZON_JOURS; }).slice(0, MAX_AFFICHES);
+      if (bientot.length) {
+        morceaux.push('🎂 ' + bientot.map(function (x) {
+          return '<b>' + echapper(x.nom) + '</b> ' + quand(x) + (x.age ? ' (' + x.age + ' ans)' : '');
+        }).join(' · '));
+      }
+    }
+
+    el.className = classe;
+    el.innerHTML = morceaux.join(' &nbsp;·&nbsp; ');
+  }
+
+  // ---------- Panneau de réglages ----------
+
+  function remplirSelects() {
+    var j = '', m = '', i;
+    for (i = 1; i <= 31; i++) { j += '<option value="' + i + '">' + i + '</option>'; }
+    for (i = 0; i < 12; i++) { m += '<option value="' + (i + 1) + '">' + MOIS[i] + '</option>'; }
+    $('r-jour').innerHTML = j;
+    $('r-mois').innerHTML = m;
+  }
+
+  function afficherListe() {
+    var liste = annivs().slice().sort(function (x, y) { return (x.m - y.m) || (x.j - y.j); });
+    $('r-liste').innerHTML = liste.length ? liste.map(function (p) {
+      return '<li><span>' + echapper(p.nom) + ' — ' + p.j + ' ' + MOIS[p.m - 1] + (p.a ? ' ' + p.a : '') +
+             '</span><button class="suppr" data-id="' + p.id + '">Supprimer</button></li>';
+    }).join('') : '<li class="vide">Aucun anniversaire pour l’instant.</li>';
+  }
+
+  function ouvrir() {
+    $('r-ville').value = lire(CLE_VILLE, '') || '';
+    $('r-saints').value = modeSaints();
+    afficherListe();
+    $('reglages').className = '';
+  }
+  function fermer() {
+    $('reglages').className = 'cache';
+    if (document.activeElement) { document.activeElement.blur(); } // ferme le clavier
+  }
+
+  function ajouter() {
+    var nom = $('r-nom').value.replace(/^\s+|\s+$/g, '');
+    var j = +$('r-jour').value, m = +$('r-mois').value;
+    var a = parseInt($('r-annee').value, 10);
+    if (!nom) { $('r-nom').focus(); return; }
+    if (j > new Date(2024, m, 0).getDate()) { alerteForm('Cette date n’existe pas.'); return; }
+    if (isNaN(a) || a < 1900 || a > new Date().getFullYear()) { a = null; }
+    var liste = annivs();
+    liste.push({ id: Date.now(), nom: nom, j: j, m: m, a: a });
+    ecrire(CLE_ANNIVS, liste);
+    $('r-nom').value = '';
+    $('r-annee').value = '';
+    alerteForm('');
+    afficherListe();
+    afficherBandeau();
+  }
+
+  function alerteForm(t) { $('r-message').textContent = t; }
+
+  function supprimer(id) {
+    ecrire(CLE_ANNIVS, annivs().filter(function (p) { return String(p.id) !== String(id); }));
+    afficherListe();
+    afficherBandeau();
+  }
+
+  function enregistrerVille() {
+    var v = $('r-ville').value.replace(/^\s+|\s+$/g, '');
+    ecrire(CLE_VILLE, v || null);
+    var ev = document.createEvent('Event'); // compatible iOS 12
+    ev.initEvent('meteo:ville', false, false);
+    document.dispatchEvent(ev);
+    alerteVille(v ? 'Ville enregistrée : ' + v : 'Ville par défaut rétablie.');
+  }
+  function alerteVille(t) { $('r-ville-message').textContent = t; }
+
+  // ---------- Démarrage ----------
+
+  remplirSelects();
+  afficherBandeau();
+  setInterval(afficherBandeau, 10 * 60 * 1000); // passe au bon jour après minuit
+
+  $('reglages-btn').addEventListener('click', ouvrir);
+  $('r-fermer').addEventListener('click', fermer);
+  $('r-ajouter').addEventListener('click', ajouter);
+  $('r-ville-ok').addEventListener('click', enregistrerVille);
+  $('r-saints').addEventListener('change', function () {
+    ecrire(CLE_SAINTS, $('r-saints').value);
+    afficherBandeau();
+  });
+  $('r-liste').addEventListener('click', function (e) {
+    var id = e.target.getAttribute('data-id');
+    if (id) { supprimer(id); }
+  });
+})();

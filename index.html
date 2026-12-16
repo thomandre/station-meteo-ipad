@@ -8,12 +8,20 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
   <header id="entete">
     <div id="lieu">…</div>
+    <div id="annivs"></div>
     <div id="etat">Chargement…</div>
+    <button id="reglages-btn" aria-label="Réglages">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"/>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+      </svg>
+    </button>
   </header>
 
   <main>
@@ -30,6 +38,48 @@
     <section id="semaine"></section>
   </main>
 
-  <script src="app.js"></script>
+  <!-- Panneau de réglages (enregistré uniquement sur cet iPad) -->
+  <div id="reglages" class="cache">
+    <div class="panneau">
+      <div class="panneau-titre">
+        <h3>Réglages</h3>
+        <button id="r-fermer">Terminé</button>
+      </div>
+
+      <h4>Ville</h4>
+      <div class="ligne">
+        <input id="r-ville" type="text" placeholder="ex. Nantes (vide = par défaut)" autocomplete="off" autocorrect="off">
+        <button id="r-ville-ok">Enregistrer</button>
+      </div>
+      <div class="message" id="r-ville-message"></div>
+
+      <h4>Calendrier</h4>
+      <div class="ligne">
+        <label for="r-saints">Fêtes du jour</label>
+        <select id="r-saints">
+          <option value="tous">Saint du jour, tous les jours</option>
+          <option value="famille">Seulement « Bonne fête » pour la famille</option>
+          <option value="aucun">Ne pas afficher</option>
+        </select>
+      </div>
+      <div class="note">« Bonne fête » s’affiche quand un prénom de la liste des anniversaires correspond au saint du jour.</div>
+
+      <h4>Anniversaires</h4>
+      <div class="ligne">
+        <input id="r-nom" type="text" placeholder="Prénom" autocomplete="off" autocorrect="off">
+        <select id="r-jour"></select>
+        <select id="r-mois"></select>
+        <input id="r-annee" type="number" placeholder="Année (facultatif)" min="1900">
+        <button id="r-ajouter">Ajouter</button>
+      </div>
+      <div class="message" id="r-message"></div>
+      <ul id="r-liste"></ul>
+      <p class="note">Ces informations restent sur cet iPad et ne sont envoyées nulle part.</p>
+    </div>
+  </div>
+
+  <script src="app.js?v=2"></script>
+  <script src="saints.js?v=2"></script>
+  <script src="calendrier.js?v=2"></script>
 </body>
 </html>
