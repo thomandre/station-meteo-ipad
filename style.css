@@ -550,6 +550,8 @@ body.leger #decor-anim .trace-goutte { -webkit-backdrop-filter: none; backdrop-f
 .panneau .transfert { margin-top: 10px; }
 .panneau button.secondaire { background: #22304a; border-color: #2f3f5e; font-weight: 500; }
 #r-zone-coller.cache { display: none; }
+.exemple-coller { margin: 0 0 8px; line-height: 1.5; }
+.exemple-coller code { font-family: Menlo, Courier, monospace; font-size: 14px; color: #b9c4d4; }
 #r-texte {
   width: 100%; box-sizing: border-box; font-size: 17px; font-family: inherit; line-height: 1.4;
   border-radius: 10px; border: 1px solid #2a3550; background: #0b1220; color: #e8eef7; padding: 10px 12px;

@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css?v=78">
+  <link rel="stylesheet" href="style.css?v=79">
 </head>
 <body>
   <header id="entete">
@@ -74,7 +74,10 @@
         <button id="r-coller" class="secondaire">Coller une liste</button>
       </div>
       <div id="r-zone-coller" class="cache">
-        <textarea id="r-texte" rows="5" placeholder="Une ligne par personne, par exemple :&#10;Léa 18/12/2014&#10;Mamie 05/03"></textarea>
+        <!-- l'exemple est hors du placeholder : Safari iOS 12 n'y affiche pas les retours à la ligne -->
+        <div class="note exemple-coller">Une ligne par personne, l’année est facultative. Par exemple :<br>
+          <code>Léa 18/12/2014</code><br><code>Mamie 05/03</code></div>
+        <textarea id="r-texte" rows="5" placeholder="Collez la liste ici"></textarea>
         <div class="ligne"><button id="r-importer">Ajouter ces anniversaires</button></div>
       </div>
       <div class="message" id="r-transfert-message"></div>
@@ -98,8 +101,8 @@
     </div>
   </div>
 
-  <script src="app.js?v=78"></script>
-  <script src="saints.js?v=78"></script>
-  <script src="calendrier.js?v=78"></script>
+  <script src="app.js?v=79"></script>
+  <script src="saints.js?v=79"></script>
+  <script src="calendrier.js?v=79"></script>
 </body>
 </html>
