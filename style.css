@@ -199,7 +199,12 @@ main {
   padding: 10px 14px 4px;
   margin-bottom: 14px;
 }
-h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 0 2px 6px; }
+h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 6px 2px 6px; }
+h2 .legende { float: right; font-size: 14px; font-weight: 400; color: #7aa7e0; }
+h2 .legende .barre {
+  display: inline-block; width: 8px; height: 12px; margin-right: 6px;
+  border-radius: 2px; background: #4a90e2; vertical-align: -1px;
+}
 #graphique { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 #graphique svg { position: absolute; top: 0; left: 0; }
 

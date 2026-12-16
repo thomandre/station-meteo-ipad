@@ -309,9 +309,7 @@
       }
     }
     s += '<line x1="' + gauche + '" y1="' + yBasPluie + '" x2="' + (W - droite) + '" y2="' + yBasPluie +
-         '" stroke="#2a3550"/>' +
-         '<text x="' + gauche + '" y="' + (yBasPluie - hautPluie - 4) + '" font-size="13" fill="#4a90e2">' +
-         '💧 risque de pluie</text>';
+         '" stroke="#2a3550"/>';   // la légende est dans le titre du bloc (index.html)
 
     // Courbe de température
     var ligne = '';
