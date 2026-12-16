@@ -306,7 +306,17 @@
 
     s += '</svg>';
     conteneur.innerHTML = s;
+    tailleDessinee = W + 'x' + H;
   }
+
+  // Si la mise en page bouge après coup (polices, rotation…), on redessine le graphique
+  var tailleDessinee = '';
+  setInterval(function () {
+    var c = $('graphique');
+    if (dernieresDonnees && c.clientWidth + 'x' + c.clientHeight !== tailleDessinee) {
+      afficherGraphique(dernieresDonnees);
+    }
+  }, 1000);
 
   var dernieresDonnees = null;
   var dernierLieu = null;

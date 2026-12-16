@@ -11,7 +11,20 @@ Une page web plein écran, pensée pour être lue de loin, qui affiche :
 Les données viennent d'[Open-Meteo](https://open-meteo.com) (gratuit, sans compte ni clé, modèles de Météo-France inclus).
 Le code est volontairement simple (HTML, CSS et JavaScript, sans dépendance) pour tourner sur Safari iOS 12.
 
-## Aperçus au mur
+## Rendus 3D
+
+Rendus photoréalistes (Blender / Cycles), avec le cadre modélisé aux cotes exactes et la vraie interface à l'écran :
+
+| Salon, lumière du jour | Détail : bouton home et câble |
+|---|---|
+| ![Jour](apercus/3d/rendu-jour.jpg) | ![Détail](apercus/3d/rendu-detail.jpg) |
+| **Le soir** | **Entrée, cadre noir, jour d'anniversaire** |
+| ![Soir](apercus/3d/rendu-soir.jpg) | ![Entrée](apercus/3d/rendu-entree.jpg) |
+
+Pour les refaire : `Blender -b -P apercus/3d/rendu.py -- jour` (ou `detail`, `soir`, `entree`).
+Les textures d'écran `apercus/3d/ecran-*.png` sont des captures de la page via `apercus/demo.html`.
+
+## Aperçus au mur (simulation 2D)
 
 Simulations à l'échelle réelle (cadre imprimé aux cotes du fichier OpenSCAD, interrupteur standard de 80 mm), avec la vraie interface :
 
