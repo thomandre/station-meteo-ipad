@@ -484,7 +484,7 @@
   function gouttesSurVitre() {
     var html = '', i;
     // bruine : une multitude de micro-gouttelettes
-    for (i = 0; i < 80; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(1.5, 3.5), 'goutte micro'); }
+    for (i = 0; i < 30; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(1.5, 3.5), 'goutte micro'); }
     // petites et moyennes gouttes
     for (i = 0; i < 20; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(5, 11), 'goutte'); }
     for (i = 0; i < 6; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(12, 19), 'goutte'); }
