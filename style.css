@@ -349,3 +349,18 @@ body.soleil #entete { z-index: 7; }         /* l'en-tête (et la roue ⚙︎) pa
   background: radial-gradient(circle, rgba(255, 238, 205, 0.30) 0, rgba(255, 232, 200, 0.16) 22%,
               rgba(255, 228, 195, 0.06) 42%, rgba(255, 228, 195, 0) 60%);
 }
+
+/* Verglas : alerte dans les cartes + décor « vitre gelée » */
+.carte .verglas { color: #aee6ff; font-weight: 600; }
+body.verglas { background: #0c1a26; background: linear-gradient(#0b1622, #132a3a 60%, #1b3646); }
+body.verglas .carte, body.verglas #bloc-horaire, body.verglas #semaine {
+  background: #142636;
+  background: linear-gradient(125deg, rgba(200, 235, 255, 0) 30%, rgba(200, 235, 255, 0.07) 42%, rgba(200, 235, 255, 0) 52%),
+              linear-gradient(#16293a, #13232f);
+  box-shadow: inset 0 0 0 1px rgba(170, 220, 255, 0.22), inset 0 1px 0 rgba(230, 248, 255, 0.25);
+}
+.givre-fougere {
+  position: absolute; top: 0; left: 0; fill: none; stroke: #e6f6ff; stroke-linecap: round;
+  -webkit-filter: drop-shadow(0 0 1.5px rgba(200, 235, 255, 0.6)); filter: drop-shadow(0 0 1.5px rgba(200, 235, 255, 0.6));
+}
+.givre-verglas { opacity: 0.4; }

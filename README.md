@@ -28,13 +28,17 @@ Les textures d'écran `apercus/3d/ecran-*.png` sont des captures de la page via 
 
 Selon le temps qu'il fait à l'heure en cours, l'écran prend un décor **fixe** (aucune animation, pour ménager le vieil iPad) :
 
-| Il neige | Il pleut | Grand ciel bleu |
-|---|---|---|
-| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) | ![Soleil](apercus/images/ecran-soleil.png) |
+| Il neige | Il pleut |
+|---|---|
+| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) |
+| **Grand ciel bleu** | **Verglas** |
+| ![Soleil](apercus/images/ecran-soleil.png) | ![Verglas](apercus/images/ecran-verglas.png) |
 
 Par grand beau temps (ciel dégagé, de jour), le fond devient un **ciel bleu** avec le soleil dans le coin et des blocs en verre dépoli.
 
-Pour les voir sans attendre la météo : ajouter `&effet=neige`, `&effet=pluie` ou `&effet=soleil` à l'adresse.
+En cas de **verglas** (pluie verglaçante, ou pluie/bruine par température proche de 0 °C ou négative), les cartes Aujourd'hui / Demain affichent « 🧊 Risque de verglas » et, si c'est pour maintenant, l'écran prend un décor de vitre gelée.
+
+Pour les voir sans attendre la météo : ajouter `&effet=neige`, `&effet=pluie`, `&effet=soleil` ou `&effet=verglas` à l'adresse.
 
 ## Aperçus au mur (simulation 2D)
 

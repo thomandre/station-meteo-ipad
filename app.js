@@ -184,6 +184,31 @@
     return { pluie: false, texte: iconeParapluie('sec') + 'Pas de pluie prévue' };
   }
 
+  // Verglas à l'heure i : pluie verglaçante, ou pluie/bruine (en cours ou des 3 dernières heures) par gel
+  function verglasA(h, i) {
+    var c = h.weather_code[i], t = h.temperature_2m[i];
+    if (c === 56 || c === 57 || c === 66 || c === 67) { return true; }
+    if (t > 0.5) { return false; }
+    var eau = 0;
+    for (var k = Math.max(0, i - 3); k <= i; k++) {
+      var ck = h.weather_code[k];
+      var liquide = (ck >= 51 && ck <= 67) || (ck >= 80 && ck <= 82);
+      if (liquide || (k === i && (h.precipitation[k] || 0) > 0 && !(ck >= 71 && ck <= 77) && ck !== 85 && ck !== 86)) {
+        eau += h.precipitation[k] || 0.1;
+      }
+    }
+    return eau >= 0.1;
+  }
+
+  // Risque de verglas sur une journée (pour aujourd'hui : à partir de maintenant)
+  function verglasDuJour(donnees, dateStr, depuis) {
+    var h = donnees.hourly;
+    for (var i = depuis; i < h.time.length; i++) {
+      if (h.time[i].slice(0, 10) === dateStr && verglasA(h, i)) { return true; }
+    }
+    return false;
+  }
+
   function afficherCarte(numCarte, index, donnees) {
     var j = donnees.daily;
     var desc = decrire(j.weather_code[index], 1);
@@ -191,7 +216,8 @@
     var pluie = resumePluie(donnees, j.time[index], depuis);
     var pluieProba = j.precipitation_probability_max[index];
     var details = '💧 ' + (pluieProba == null ? '–' : pluieProba + ' %') +
-                  ' &nbsp; ' + iconeVent() + Math.round(j.wind_speed_10m_max[index]) + ' km/h';
+                  ' &nbsp; ' + iconeVent() + Math.round(j.wind_speed_10m_max[index]) + ' km/h'
+    if (verglasDuJour(donnees, j.time[index], depuis)) { details += ' &nbsp; <span class="verglas">🧊 Risque de verglas</span>'; }
 
     $('carte-' + numCarte).innerHTML =
       '<div class="icone">' + desc.i + '</div>' +
@@ -493,6 +519,40 @@
     return html;
   }
 
+  // ----- Verglas : cristaux de givre en fougère qui poussent depuis les bords de l'écran -----
+  function givreEnFougere() {
+    var W = window.innerWidth, H = window.innerHeight, traits = ['', '', ''];
+    // branche récursive : un tronc, avec des rameaux à ±60° (croissance des cristaux de glace)
+    function branche(x, y, angle, long, niveau) {
+      if (long < 4 || niveau > 4) { return; }
+      var x2 = x + long * Math.cos(angle), y2 = y + long * Math.sin(angle);
+      traits[Math.min(niveau, 2)] += 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + 'L' + x2.toFixed(1) + ' ' + y2.toFixed(1);
+      var n = Math.floor(hasard(3, 6));
+      for (var k = 1; k <= n; k++) {
+        var f = k / (n + 1), px = x + (x2 - x) * f, py = y + (y2 - y) * f, sous = long * hasard(0.28, 0.45) * (1 - f * 0.5);
+        branche(px, py, angle + Math.PI / 3 + hasard(-0.12, 0.12), sous, niveau + 1);
+        branche(px, py, angle - Math.PI / 3 + hasard(-0.12, 0.12), sous, niveau + 1);
+      }
+      if (niveau < 2 && Math.random() < 0.7) { branche(x2, y2, angle + hasard(-0.4, 0.4), long * hasard(0.45, 0.7), niveau + 1); }
+    }
+    // germes le long des bords, plus nombreux et plus longs dans les coins
+    function germe(x, y, versInterieur, poids) {
+      branche(x, y, versInterieur + hasard(-0.6, 0.6), hasard(45, 110) * poids, 0);
+    }
+    var i, coins = [[0, 0, Math.PI / 4], [W, 0, 3 * Math.PI / 4], [0, H, -Math.PI / 4], [W, H, -3 * Math.PI / 4]];
+    for (i = 0; i < coins.length; i++) {
+      for (var r = 0; r < 3; r++) { germe(coins[i][0], coins[i][1], coins[i][2], 1.25); }
+    }
+    // quelques cristaux plus petits le long des bords (pas au milieu de l'écran)
+    for (i = 0; i < 4; i++) { germe(hasard(0, W), 0, Math.PI / 2, 0.5); germe(hasard(0, W), H, -Math.PI / 2, 0.45); }
+    for (i = 0; i < 3; i++) { germe(0, hasard(0, H), 0, 0.55); germe(W, hasard(0, H), Math.PI, 0.55); }
+    return '<svg class="givre-fougere" width="' + W + '" height="' + H + '">' +
+      '<path d="' + traits[0] + '" stroke-width="1.5" stroke-opacity="0.5"/>' +
+      '<path d="' + traits[1] + '" stroke-width="1" stroke-opacity="0.38"/>' +
+      '<path d="' + traits[2] + '" stroke-width="0.7" stroke-opacity="0.28"/></svg>' +
+      '<div class="givre givre-verglas"></div>';
+  }
+
   // ----- Grand ciel bleu : soleil dans le coin (halo + disque) ; le reste est dans le lens flare -----
   function soleilDuCoin() {
     return '<div class="soleil-halo"></div><div class="soleil-disque"></div>';
@@ -553,11 +613,12 @@
     var h = donnees.hourly, i = indexHeureCourante(donnees);
     var c = h.weather_code[i];
     var neige = force ? force === 'neige' : ((c >= 71 && c <= 77) || c === 85 || c === 86);
+    var verglas = force ? force === 'verglas' : (!neige && (verglasA(h, i) || (i + 1 < h.time.length && verglasA(h, i + 1))));
     var pluie = force ? force === 'pluie' :
-      (!neige && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
+      (!neige && !verglas && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
     // grand ciel bleu : ciel dégagé ou peu nuageux, de jour
-    var soleil = force ? force === 'soleil' : (!neige && !pluie && c <= 1 && h.is_day[i] === 1);
-    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : (soleil ? 'soleil' : ''));
+    var soleil = force ? force === 'soleil' : (!neige && !verglas && !pluie && c <= 1 && h.is_day[i] === 1);
+    document.body.className = neige ? 'neige' : (verglas ? 'verglas' : (pluie ? 'pluie' : (soleil ? 'soleil' : '')));
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
@@ -571,7 +632,7 @@
       calque.id = 'decor';
       document.body.appendChild(calque);
     }
-    calque.innerHTML = neige ? flocons() : (pluie ? gouttesSurVitre() : (soleil ? soleilDuCoin() : ''));
+    calque.innerHTML = neige ? flocons() : (verglas ? givreEnFougere() : (pluie ? gouttesSurVitre() : (soleil ? soleilDuCoin() : '')));
     var reflets = $('reflets');
     if (!reflets) {
       reflets = document.createElement('div');
