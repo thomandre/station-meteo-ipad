@@ -619,17 +619,11 @@
                   '" transform="rotate(' + m[4] + ' ' + X(m[0]) + ' ' + Y(m[1]) + ')"/>';
       }
     }
-    detail = '<g fill="#8f8a7e" fill-opacity="0.45" filter="url(#mers-lune)">' + detail + '</g>';
+    detail = '<g fill="#9b968a" fill-opacity="0.2" filter="url(#mers-lune)">' + detail + '</g>';
     // cratères brillants avec leurs rayons : [cx, cy, rayon, nombre de rayons, longueur des rayons]
-    // cratères brillants : taches claires diffuses (Tycho, Copernic, Kepler, Aristarque) — [cx, cy, rayon du halo]
-    var cratères = [[-0.12, 0.72, 0.16], [-0.30, -0.04, 0.09], [-0.53, -0.08, 0.06], [-0.70, -0.36, 0.05]];
     var points = '';
-    for (i = 0; i < cratères.length; i++) {
-      var c = cratères[i];
-      points += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r).toFixed(2) + '" fill="url(#eclat-lune)"/>';
-    }
     detail += points + '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) +
-              '" filter="url(#relief-lune)" opacity="0.18"/>';
+              '" filter="url(#relief-lune)" opacity="0.06"/>';
     var t = 4 * r;
     return '<svg class="lune" width="' + (2 * t) + '" height="' + (2 * t) + '" style="left:' + (cx - t) + 'px;top:' + (cy - t) +
       'px" viewBox="' + (cx - t) + ' ' + (cy - t) + ' ' + (2 * t) + ' ' + (2 * t) + '"><defs>' +
