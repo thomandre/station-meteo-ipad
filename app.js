@@ -251,7 +251,7 @@
     var conteneur = $('graphique');
     var W = conteneur.clientWidth;
     var H = conteneur.clientHeight;
-    if (W < 50 || H < 80) { return; }
+    if (W < 50 || H < 80) { conteneur.innerHTML = ''; tailleDessinee = W + 'x' + H; return; }
 
     var h = donnees.hourly;
     var debut = indexHeureCourante(donnees);

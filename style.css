@@ -4,17 +4,19 @@
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
   background: #0b1220;
   color: #e8eef7;
   font-family: -apple-system, "Helvetica Neue", Helvetica, Arial, sans-serif;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
   -webkit-text-size-adjust: 100%;
-  overflow: hidden;
 }
+html { height: 100%; }
 
+/* La page remplit l'écran ; si la fenêtre est trop petite, elle défile au lieu de se chevaucher */
 body {
+  min-height: 100%;
+  overflow-x: hidden;
   display: -webkit-box;
   display: flex;
   flex-direction: column;
@@ -151,7 +153,6 @@ main {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
 }
 
 /* --- Cartes Aujourd'hui / Demain --- */
@@ -192,14 +193,14 @@ main {
   flex: 1 1 auto;
   display: flex;
   flex-direction: column;
-  min-height: 0;
+  min-height: 190px;
   background: #141e30;
   border-radius: 18px;
   padding: 10px 14px 4px;
   margin-bottom: 14px;
 }
 h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 0 2px 6px; }
-#graphique { flex: 1 1 auto; min-height: 0; position: relative; }
+#graphique { flex: 1 1 auto; min-height: 0; position: relative; overflow: hidden; }
 #graphique svg { position: absolute; top: 0; left: 0; }
 
 /* --- 7 jours --- */

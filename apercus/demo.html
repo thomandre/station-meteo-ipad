@@ -5,6 +5,8 @@
 <script>
   var mode = (location.search.match(/mode=([a-z]+)/) || [])[1] || 'normal';
   var ville = (location.search.match(/ville=([^&]+)/) || [])[1] || 'Nantes';
+  var larg = (location.search.match(/l=(\d+)/) || [])[1] || 1024;
+  var haut = (location.search.match(/h=(\d+)/) || [])[1] || 768;
   var d = new Date();
   var annivs = mode === 'anniversaire'
     ? [{ id: 1, nom: 'Léa', j: d.getDate(), m: d.getMonth() + 1, a: d.getFullYear() - 12 }]
@@ -17,5 +19,5 @@
   } catch (e) {}
   // Cadre de taille fixe 1024 x 768 (évite les redimensionnements de Chrome sans interface)
   document.write('<style>html,body{margin:0;background:#0b1220;overflow:hidden}</style>' +
-    '<iframe src="../index.html?ville=' + ville + '" style="width:1024px;height:768px;border:0;display:block"></iframe>');
+    '<iframe src="../index.html?ville=' + ville + '" style="width:' + larg + 'px;height:' + haut + 'px;border:0;display:block"></iframe>');
 </script>
