@@ -484,12 +484,12 @@
   function gouttesSurVitre() {
     var html = '', i;
     // bruine : une multitude de micro-gouttelettes
-    for (i = 0; i < 140; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(1.5, 3.5), 'goutte micro'); }
+    for (i = 0; i < 80; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(1.5, 3.5), 'goutte micro'); }
     // petites et moyennes gouttes
-    for (i = 0; i < 34; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(5, 11), 'goutte'); }
-    for (i = 0; i < 9; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(12, 19), 'goutte'); }
+    for (i = 0; i < 20; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(5, 11), 'goutte'); }
+    for (i = 0; i < 6; i++) { html += uneGoutte(hasard(0, 100), hasard(0, 100), hasard(12, 19), 'goutte'); }
     // quelques grosses gouttes
-    for (i = 0; i < 4; i++) { html += uneGoutte(hasard(3, 97), hasard(3, 95), hasard(18, 27), 'goutte grosse'); }
+    for (i = 0; i < 3; i++) { html += uneGoutte(hasard(3, 97), hasard(3, 95), hasard(18, 27), 'goutte grosse'); }
     return html;
   }
 
