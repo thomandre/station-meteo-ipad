@@ -436,6 +436,10 @@ body.dore { background: #3a3f78; background: linear-gradient(#27306a 0%, #6a4f86
 /* Confettis le jour d'un anniversaire */
 #confettis { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 6; }
 #confettis i { position: absolute; display: block; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
+/* Salve animée de temps en temps (jaillit du bandeau, retombe en voletant) */
+#confettis-anim { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 7; overflow: hidden; }
+#confettis-anim .confetti-vol { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+#confettis-anim b { display: block; will-change: transform; box-shadow: 0 1px 1px rgba(0, 0, 0, 0.3); }
 
 /* Nuit : blocs plus transparents pour voir les étoiles et la lune */
 body.nuit .carte, body.nuit #bloc-horaire, body.nuit #semaine {

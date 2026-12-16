@@ -159,7 +159,91 @@
               '"></i>';
     }
     el.innerHTML = html;
+    if (!salvesProgrammees) {   // une salve peu après l'arrivée, puis de temps en temps toute la journée
+      salvesProgrammees = true;
+      setTimeout(function suivante() {
+        if (!$('confettis') || !$('confettis').innerHTML) { salvesProgrammees = false; return; }   // ce n'est plus le jour J
+        salveDeConfettis();
+        setTimeout(suivante, (180 + Math.random() * 180) * 1000);
+      }, 3000);
+    }
   }
+
+  // ---------- Salve animée : les confettis jaillissent du bandeau puis retombent en voletant ----------
+  // Uniquement transform/opacity (calculés par la puce graphique), quelques secondes, puis plus rien.
+  var salvesProgrammees = false, numeroSalve = 0, finSalve = null;
+
+  function animationsActives() {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    return lire('meteo-animations', null) !== 'non' && !reduit;
+  }
+  function hasard(a, b) { return a + Math.random() * (b - a); }
+  function keyframes(nom, etapes) {   // avec et sans préfixe -webkit- (Safari iOS 12)
+    var corps = '', corpsW = '';
+    for (var i = 0; i < etapes.length; i++) {
+      var e = etapes[i], op = e[2] === undefined ? '' : 'opacity:' + e[2] + ';';
+      corps += e[0] + '%{transform:' + e[1] + ';' + op + '}';
+      corpsW += e[0] + '%{-webkit-transform:' + e[1] + ';' + op + '}';
+    }
+    return '@-webkit-keyframes ' + nom + '{' + corpsW + '}@keyframes ' + nom + '{' + corps + '}';
+  }
+  function anim(nom, duree, retard) {
+    var v = nom + ' ' + duree.toFixed(2) + 's linear ' + retard.toFixed(2) + 's 1 both';
+    return '-webkit-animation:' + v + ';animation:' + v + ';';
+  }
+
+  function salveDeConfettis() {
+    if (!animationsActives()) { return; }
+    var W = window.innerWidth, H = window.innerHeight, n = numeroSalve++;
+    var b = $('annivs') ? $('annivs').getBoundingClientRect() : { left: W * 0.3, width: W * 0.4, top: 20, height: 30 };
+    var leger = document.body.className.indexOf('leger') >= 0;
+    var couleurs = ['#ffcf6b', '#ff6b8b', '#6bd3ff', '#9bff8a', '#c58bff', '#ff9f5a'];
+    var css = '', html = '', fin = 0, nb = leger ? 28 : 60;
+    for (var i = 0; i < nb; i++) {
+      // départ : le long du bandeau ; élan vers le haut et sur les côtés
+      var x = b.left + hasard(0.1, 0.9) * b.width, y = b.top + b.height * 0.5;
+      var angle = hasard(-160, -20) * Math.PI / 180, v = hasard(450, 1000);
+      var vx = Math.cos(angle) * v * 1.4, vy = Math.sin(angle) * v;
+      var chute = hasard(90, 170), balancier = hasard(25, 60), phase = hasard(0, 6.3), freq = hasard(1.6, 3);
+      var retard = hasard(0, 0.35), dt = 1 / 30, t = 0, etapes = [], pas = 0.25, prochain = 0, duree;
+      // petite simulation : gravité + forte résistance de l'air (un confetti plane vite)
+      while (true) {
+        if (t >= prochain) {
+          var dx = Math.sin(phase + t * freq) * balancier * Math.min(1, t / 1.5);   // le balancement s'installe en retombant
+          etapes.push([t, (x + dx).toFixed(0), y.toFixed(0)]);
+          prochain += pas;
+        }
+        if (y > H + 20 || t > 9) { break; }
+        vy += 900 * dt;
+        vx -= vx * 2.2 * dt;
+        vy -= (vy - chute) * 3 * dt * (vy > chute ? 1 : 0.15);
+        x += vx * dt; y += vy * dt; t += dt;
+      }
+      duree = t;
+      var nomV = 'vol' + n + '_' + i, nomT = 'tour' + n + '_' + i, kf = [];
+      for (var k = 0; k < etapes.length; k++) {
+        var e = etapes[k], pct = k === etapes.length - 1 ? 100 : e[0] / duree * 100;
+        kf.push([pct.toFixed(1), 'translate3d(' + e[1] + 'px,' + e[2] + 'px,0)',
+                 k === 0 ? 0 : (k === 1 ? 1 : (pct > 88 ? (1 - (pct - 88) / 12).toFixed(2) : undefined))]);
+      }
+      css += keyframes(nomV, kf);
+      // le papier tournoie et bascule (effet « recto / verso » qui scintille)
+      var r0 = hasard(0, 360), sens = Math.random() < 0.5 ? -1 : 1, axe = Math.random() < 0.5 ? 'rotateX' : 'rotateY';
+      css += keyframes(nomT, [[0, 'rotate(' + r0.toFixed(0) + 'deg) ' + axe + '(0deg)'],
+        [100, 'rotate(' + (r0 + sens * hasard(180, 540)).toFixed(0) + 'deg) ' + axe + '(' + (sens * hasard(4, 9) * 360).toFixed(0) + 'deg)']]);
+      var rond = Math.random() < 0.25, l = hasard(6, 11);
+      html += '<i class="confetti-vol" style="' + anim(nomV, duree, retard) + '"><b style="width:' + (rond ? l * 0.8 : l).toFixed(1) +
+              'px;height:' + (rond ? l * 0.8 : l * 0.45).toFixed(1) + 'px;margin:' + (-l / 2).toFixed(1) + 'px 0 0 ' + (-l / 2).toFixed(1) +
+              'px;background:' + couleurs[i % couleurs.length] + ';border-radius:' + (rond ? '50%' : '1px') + ';' + anim(nomT, duree, retard) + '"></b></i>';
+      fin = Math.max(fin, duree + retard);
+    }
+    var el = $('confettis-anim');
+    if (!el) { el = document.createElement('div'); el.id = 'confettis-anim'; document.body.appendChild(el); }
+    el.innerHTML = '<style>' + css + '</style>' + html;
+    clearTimeout(finSalve);
+    finSalve = setTimeout(function () { el.innerHTML = ''; }, (fin + 0.5) * 1000);
+  }
+  window.essaiConfettis = salveDeConfettis;   // pour les essais
 
   // ---------- Copier / coller la liste des anniversaires ----------
   // Format texte, une ligne par personne : « Prénom JJ/MM » ou « Prénom JJ/MM/AAAA »
