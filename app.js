@@ -142,6 +142,15 @@
       'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + dessin + '</svg>';
   }
 
+  // Vent : trois traits qui s'enroulent (l'emoji 💨 ressemble à une bouffée de fumée)
+  function iconeVent() {
+    return '<svg class="vent" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" ' +
+      'stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M3 8h9.5a2.5 2.5 0 1 0-2.4-3.2"/>' +
+      '<path d="M3 12h15a3 3 0 1 1-2.9 3.8"/>' +
+      '<path d="M3 16h6"/></svg>';
+  }
+
   // Résumé de la pluie pour un jour donné, à partir des prévisions horaires.
   // Pour aujourd'hui, on ne regarde que les heures à venir.
   function resumePluie(donnees, dateStr, depuisIndex) {
@@ -179,7 +188,7 @@
     var pluie = resumePluie(donnees, j.time[index], depuis);
     var pluieProba = j.precipitation_probability_max[index];
     var details = '💧 ' + (pluieProba == null ? '–' : pluieProba + ' %') +
-                  ' &nbsp; 💨 ' + Math.round(j.wind_speed_10m_max[index]) + ' km/h';
+                  ' &nbsp; ' + iconeVent() + Math.round(j.wind_speed_10m_max[index]) + ' km/h';
 
     $('carte-' + numCarte).innerHTML =
       '<div class="icone">' + desc.i + '</div>' +
