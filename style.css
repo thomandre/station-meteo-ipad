@@ -465,3 +465,5 @@ body.nuit #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies cou
 @keyframes souffle { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.7; }
   40% { transform: translate3d(40px, -6px, 0); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .en-cours * { -webkit-animation: none !important; animation: none !important; } }
+/* feuille qui arrive et se pose : son ombre finit comme celle des feuilles posées */
+.volante.arrivee .ombre { margin: 4px 0 0 2px; opacity: 0.45; -webkit-filter: brightness(0) blur(1.5px); filter: brightness(0) blur(1.5px); }
