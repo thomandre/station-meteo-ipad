@@ -606,7 +606,8 @@
       [[-0.17, 0.36, 0.17, 0.12, 10], [-0.05, 0.30, 0.08, 0.06, 0]],                                      // mer des Nuées
       [[-0.50, 0.40, 0.09, 0.085, 0]],                                                                    // mer des Humeurs
       [[-0.05, -0.70, 0.42, 0.065, -4]],                                                                  // mer du Froid
-      [[0.04, -0.14, 0.08, 0.06, 0]]                                                                      // mer des Vapeurs / golfe du Centre
+      [[0.04, -0.14, 0.08, 0.06, 0]],                                                                     // mer des Vapeurs / golfe du Centre
+      [[-0.05, -0.36, 0.14, 0.07, 0], [0.24, -0.24, 0.07, 0.12, 0], [-0.25, 0.18, 0.12, 0.10, 0], [0.46, 0.05, 0.08, 0.10, 0]]   // jonctions entre mers
     ];
     var detail = '', i, j;
     function X(v) { return (cx + v * r).toFixed(2); }
@@ -614,27 +615,21 @@
     for (i = 0; i < mers.length; i++) {
       for (j = 0; j < mers[i].length; j++) {
         var m = mers[i][j];
-        detail += '<ellipse cx="' + X(m[0]) + '" cy="' + Y(m[1]) + '" rx="' + (m[2] * r).toFixed(2) + '" ry="' + (m[3] * r).toFixed(2) +
+        detail += '<ellipse cx="' + X(m[0]) + '" cy="' + Y(m[1]) + '" rx="' + (m[2] * r * 1.2).toFixed(2) + '" ry="' + (m[3] * r * 1.2).toFixed(2) +
                   '" transform="rotate(' + m[4] + ' ' + X(m[0]) + ' ' + Y(m[1]) + ')"/>';
       }
     }
-    detail = '<g fill="#7e7b72" fill-opacity="0.55" filter="url(#flou-lune)">' + detail + '</g>';
+    detail = '<g fill="#8f8a7e" fill-opacity="0.45" filter="url(#mers-lune)">' + detail + '</g>';
     // cratères brillants avec leurs rayons : [cx, cy, rayon, nombre de rayons, longueur des rayons]
-    var cratères = [[-0.12, 0.72, 0.035, 14, 0.75], [-0.30, -0.04, 0.04, 9, 0.28], [-0.53, -0.08, 0.025, 7, 0.18], [-0.70, -0.36, 0.022, 0, 0]];
-    var rayons = '', points = '';
+    // cratères brillants : taches claires diffuses (Tycho, Copernic, Kepler, Aristarque) — [cx, cy, rayon du halo]
+    var cratères = [[-0.12, 0.72, 0.16], [-0.30, -0.04, 0.09], [-0.53, -0.08, 0.06], [-0.70, -0.36, 0.05]];
+    var points = '';
     for (i = 0; i < cratères.length; i++) {
       var c = cratères[i];
-      for (j = 0; j < c[3]; j++) {
-        var ang = (j / c[3]) * 2 * Math.PI + hasard(-0.2, 0.2), lr = c[4] * hasard(0.5, 1.1);
-        rayons += '<line x1="' + X(c[0]) + '" y1="' + Y(c[1]) + '" x2="' + X(c[0] + lr * Math.cos(ang)) + '" y2="' + Y(c[1] + lr * Math.sin(ang)) + '"/>';
-      }
-      points += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r * 1.8).toFixed(2) + '" fill="#ffffff" fill-opacity="0.35"/>' +
-                '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r).toFixed(2) + '" fill="#fffef6"/>';
+      points += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r).toFixed(2) + '" fill="url(#eclat-lune)"/>';
     }
-    // Platon : petit cratère sombre au bord de la mer des Pluies
-    points += '<ellipse cx="' + X(-0.10) + '" cy="' + Y(-0.66) + '" rx="' + (0.045 * r).toFixed(2) + '" ry="' + (0.03 * r).toFixed(2) + '" fill="#77756d" fill-opacity="0.7"/>';
-    detail += '<g stroke="#fffdf2" stroke-opacity="0.38" stroke-width="' + (r * 0.016).toFixed(2) + '" stroke-linecap="round">' + rayons + '</g>' + points +
-              '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" filter="url(#relief-lune)" opacity="0.3"/>';
+    detail += points + '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) +
+              '" filter="url(#relief-lune)" opacity="0.18"/>';
     var t = 4 * r;
     return '<svg class="lune" width="' + (2 * t) + '" height="' + (2 * t) + '" style="left:' + (cx - t) + 'px;top:' + (cy - t) +
       'px" viewBox="' + (cx - t) + ' ' + (cy - t) + ' ' + (2 * t) + ' ' + (2 * t) + '"><defs>' +
@@ -643,8 +638,13 @@
       '<radialGradient id="sol-lune" cx="0.45" cy="0.42" r="0.62"><stop offset="0" stop-color="#ffffff"/>' +
       '<stop offset="0.75" stop-color="#f6f2e6"/><stop offset="1" stop-color="#d6d0bf"/></radialGradient>' +
       '<clipPath id="part-eclairee"><path d="' + eclairee + '"/></clipPath>' +
-      '<filter id="flou-lune"><feGaussianBlur stdDeviation="' + (r * 0.012).toFixed(2) + '"/></filter>' +
-      '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (6 / r).toFixed(3) +
+      // mers : contours déchiquetés (déformation par un bruit) puis légèrement fondus
+      '<filter id="mers-lune" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="' + (2.2 / r).toFixed(3) +
+      '" numOctaves="3" seed="5" result="bruit"/><feDisplacementMap in="SourceGraphic" in2="bruit" scale="' + (r * 0.22).toFixed(1) +
+      '" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="' + (r * 0.018).toFixed(2) + '"/></filter>' +
+      '<radialGradient id="eclat-lune"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.3" stop-color="#fffdf5" stop-opacity="0.45"/>' +
+      '<stop offset="1" stop-color="#fffdf5" stop-opacity="0"/></radialGradient>' +
+      '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (12 / r).toFixed(3) +
       '" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.44  0 0 0 0 0.40  0 0 0 2 -0.9"/></filter></defs>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + t + '" fill="url(#halo-lune)"/>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#3a4666" fill-opacity="0.2"/>' +       // lumière cendrée, très discrète
