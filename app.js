@@ -514,13 +514,15 @@
     var neige = force ? force === 'neige' : ((c >= 71 && c <= 77) || c === 85 || c === 86);
     var pluie = force ? force === 'pluie' :
       (!neige && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
-    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : '');
+    // neige posée sur le haut des blocs (par défaut) ou au pied (?neige=bas)
+    var ouNeige = (location.search.match(/neige=(haut|bas)/) || [])[1] || 'haut';
+    document.body.className = neige ? 'neige neige-' + ouNeige : (pluie ? 'pluie' : '');
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
       var anciens = blocs[k].querySelectorAll('.congere, .chapeau');
       for (var m = 0; m < anciens.length; m++) { blocs[k].removeChild(anciens[m]); }
-      if (neige) { blocs[k].insertAdjacentHTML('beforeend', chapeauNeige() + congere()); }
+      if (neige) { blocs[k].insertAdjacentHTML('beforeend', ouNeige === 'bas' ? congere() : chapeauNeige()); }
     }
     var calque = $('decor');
     if (!calque) {

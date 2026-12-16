@@ -258,11 +258,15 @@ body.neige .carte, body.neige #bloc-horaire, body.neige #semaine { overflow: vis
   top: -14px; left: -5px; width: calc(100% + 10px); height: 24px; z-index: 2;
   -webkit-filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
 }
-body.neige .carte { padding-top: 24px; padding-bottom: 30px; }
-body.neige #semaine { padding-top: 20px; padding-bottom: 28px; }
-body.neige #bloc-horaire { padding-top: 20px; padding-bottom: 30px; }
-body.neige #jours-principaux { margin-top: 8px; }
-body.neige #bloc-horaire, body.neige #semaine { margin-top: 6px; }
+/* neige sur le haut : un peu de place au-dessus des blocs */
+body.neige-haut .carte { padding-top: 20px; }
+body.neige-haut #semaine, body.neige-haut #bloc-horaire { padding-top: 16px; }
+body.neige-haut #jours-principaux { margin-top: 8px; }
+body.neige-haut #bloc-horaire, body.neige-haut #semaine { margin-top: 6px; }
+/* neige au pied : un peu de place en dessous du contenu */
+body.neige-bas .carte { padding-bottom: 30px; }
+body.neige-bas #semaine { padding-bottom: 28px; }
+body.neige-bas #bloc-horaire { padding-bottom: 30px; }
 .flocon { position: absolute; display: block; line-height: 0; }
 /* givre dans les coins de l'écran : fins cristaux blancs, très localisés */
 .givre {
