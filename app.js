@@ -982,14 +982,112 @@
     }, (fin + 0.5) * 1000);
   }
 
-  function programmerBourrasque(vent) {
+  // ----- Autres animations ponctuelles (même principe : quelques secondes, puis plus rien) -----
+  var numeroAnim = 0, finAnim = null;
+  function calqueAnim() {
+    var el = $('decor-anim');
+    if (!el) { el = document.createElement('div'); el.id = 'decor-anim'; document.body.appendChild(el); }
+    return el;
+  }
+  // Joue un lot d'animations (css + html) dans le calque dédié, puis le vide
+  function jouer(css, html, fin) {
+    var el = calqueAnim();
+    el.innerHTML = '<style>' + css + '</style>' + html;
+    verdictFluidite();
+    clearTimeout(finAnim);
+    finAnim = setTimeout(function () { el.innerHTML = ''; }, (fin + 0.5) * 1000);
+  }
+
+  // Neige : chute de flocons qui se balancent, sur trois plans
+  function chuteDeNeige() {
+    var W = window.innerWidth, H = window.innerHeight, css = '', html = '', fin = 0, n = numeroAnim++;
+    var plans = modeLeger() ? [['loin', 10, 2, 4, 9, 12]] :
+      [['loin', 14, 2, 4, 9, 12], ['milieu', 10, 8, 14, 6, 8], ['proche', 3, 26, 38, 3.5, 4.5]];
+    var k = 0;
+    for (var p = 0; p < plans.length; p++) {
+      for (var i = 0; i < plans[p][1]; i++, k++) {
+        var pl = plans[p], t = hasard(pl[2], pl[3]), d = hasard(pl[4], pl[5]), r = hasard(0, 4), x = hasard(0, W);
+        var amp = hasard(20, 60), etapes = [], nom = 'chute' + n + '_' + k;
+        for (var e = 0; e <= 4; e++) {
+          etapes.push([e * 25, 'translate3d(' + (x + (e % 2 ? amp : -amp) * (e ? 1 : 0)).toFixed(0) + 'px,' + (-0.08 * H + e * 0.29 * H).toFixed(0) +
+                       'px,0) rotate(' + (e * hasard(30, 70)).toFixed(0) + 'deg)', e === 0 ? 0 : (e === 4 ? 0 : 1)]);
+        }
+        css += keyframes(nom, etapes);
+        html += '<i class="flocon-anim ' + pl[0] + '" style="' + anim(nom, d, r, 'linear') + '">' +
+                (pl[0] === 'loin' ? '<b style="width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px"></b>' : flocon(t)) + '</i>';
+        fin = Math.max(fin, d + r);
+      }
+    }
+    jouer(css, html, fin);
+  }
+
+  // Pluie : une ou deux grosses gouttes glissent sur la vitre par à-coups et laissent une traînée
+  function gouttesQuiGlissent() {
+    var W = window.innerWidth, H = window.innerHeight, css = '', html = '', fin = 0, n = numeroAnim++;
+    var nb = Math.random() < 0.5 ? 1 : 2;
+    for (var i = 0; i < nb; i++) {
+      var x = hasard(0.05, 0.95) * W, y0 = hasard(0.02, 0.3) * H, t = hasard(16, 24), course = hasard(0.45, 0.75) * H;
+      var d = hasard(5, 8), r = i * hasard(1, 3), nomG = 'glisse' + n + '_' + i, nomT = 'trace' + n + '_' + i;
+      // descente par à-coups : arrêts, reprises, léger zigzag
+      var etapes = [[0, 'translate3d(' + x.toFixed(0) + 'px,' + y0.toFixed(0) + 'px,0)', 0], [4, 'translate3d(' + x.toFixed(0) + 'px,' + y0.toFixed(0) + 'px,0)', 1]];
+      var pcts = [18, 30, 46, 58, 76, 90, 100], yy = y0, xx = x;
+      for (var k = 0; k < pcts.length; k++) {
+        var arret = k % 2 === 1;
+        if (!arret) { yy += course / 4 * hasard(0.7, 1.3); xx += hasard(-6, 6); }
+        etapes.push([pcts[k], 'translate3d(' + xx.toFixed(0) + 'px,' + yy.toFixed(0) + 'px,0)', k === pcts.length - 1 ? 0 : undefined]);
+      }
+      css += keyframes(nomG, etapes);
+      // la traînée s'allonge derrière la goutte puis s'estompe lentement
+      css += keyframes(nomT, [[0, 'scaleY(0)', 0.9], [90, 'scaleY(1)', 0.9], [100, 'scaleY(1)', 0]]);
+      html += '<i class="trace-goutte" style="left:' + (x + t * 0.3).toFixed(0) + 'px;top:' + (y0 + t * 0.4).toFixed(0) + 'px;width:' + (t * 0.4).toFixed(0) +
+              'px;height:' + (course).toFixed(0) + 'px;' + anim(nomT, d + 6, r, 'linear') + '"></i>';
+      html += '<i class="goutte glissante" style="font-size:' + t.toFixed(0) + 'px;width:1em;height:1.15em;border-radius:' + formeGoutte() + ';' +
+              anim(nomG, d, r, 'ease-in') + '"></i>';
+      fin = Math.max(fin, d + 6 + r);
+    }
+    jouer(css, html, fin);
+  }
+
+  // Orage : nouvel éclair et flash qui scintille
+  function flashOrage() {
+    var decor = $('decor');
+    if (decor && document.body.className.indexOf('orage') >= 0) { decor.innerHTML = eclair(); }
+    var css = keyframes('flash' + numeroAnim, [[0, 'translateZ(0)', 0], [4, 'translateZ(0)', 0.55], [10, 'translateZ(0)', 0.08],
+      [16, 'translateZ(0)', 0.4], [30, 'translateZ(0)', 0], [100, 'translateZ(0)', 0]]);
+    var nom = 'flash' + (numeroAnim++);
+    var html = '<i class="flash-orage" style="' + anim(nom, 1.6, 0, 'ease-out') + '"></i>';
+    if (decor) {   // l'éclair lui-même brille fort pendant le flash
+      decor.className = 'eclair-flash';
+      setTimeout(function () { decor.className = ''; }, 1600);
+    }
+    jouer(css, html, 1.6);
+  }
+
+  // Nuit : une étoile filante traverse le haut du ciel
+  function etoileFilante() {
+    var W = window.innerWidth, H = window.innerHeight, n = numeroAnim++;
+    var x0 = hasard(0.15, 0.7) * W, y0 = hasard(0.02, 0.25) * H, angle = hasard(18, 35), lg = hasard(260, 420);
+    var dx = lg * Math.cos(angle * Math.PI / 180), dy = lg * Math.sin(angle * Math.PI / 180), d = hasard(0.8, 1.3);
+    var css = keyframes('filante' + n, [[0, 'translate3d(' + x0.toFixed(0) + 'px,' + y0.toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(0.3)', 0],
+      [20, 'translate3d(' + (x0 + dx * 0.2).toFixed(0) + 'px,' + (y0 + dy * 0.2).toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(1)', 1],
+      [100, 'translate3d(' + (x0 + dx).toFixed(0) + 'px,' + (y0 + dy).toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(0.6)', 0]]);
+    jouer(css, '<i class="etoile-filante" style="' + anim('filante' + n, d, 0, 'ease-in') + '"></i>', d);
+  }
+
+  // Planification : une animation selon le décor, de temps en temps (le vent a la priorité)
+  function programmerAnimations(fond, vent) {
     clearTimeout(minuterieBourrasque);
-    if (!vent) { return; }
+    var jeu = vent ? lancerBourrasque : { neige: chuteDeNeige, pluie: gouttesQuiGlissent, orage: flashOrage, nuit: etoileFilante }[fond];
+    if (!jeu) { return; }
+    var intervalle = vent ? [60, 120] : { neige: [50, 90], pluie: [35, 70], orage: [20, 45], nuit: [45, 100] }[fond];
     minuterieBourrasque = setTimeout(function suivante() {
-      lancerBourrasque();
-      minuterieBourrasque = setTimeout(suivante, hasard(60, 120) * 1000);
+      if (animationsActives()) { jeu(); }
+      minuterieBourrasque = setTimeout(suivante, hasard(intervalle[0], intervalle[1]) * 1000);
     }, 2500);
   }
+  window.essaiAnimation = function (nom) {   // pour les essais : essaiAnimation('neige'|'pluie'|'orage'|'nuit')
+    ({ neige: chuteDeNeige, pluie: gouttesQuiGlissent, orage: flashOrage, nuit: etoileFilante })[nom]();
+  };
   window.lancerBourrasque = lancerBourrasque;   // pour les essais
   document.addEventListener('meteo:effets', function () { if (dernieresDonnees) { afficher(dernieresDonnees, dernierLieu); } });
 
@@ -1042,7 +1140,7 @@
     // devant les blocs : le lens flare (soleil) ou la lune (nuit), dans la zone vide à droite de la carte « Demain »
     calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 95, 170, 34) : '');
     calque('decor-vent').innerHTML = vent ? grandVent() : '';
-    programmerBourrasque(vent);
+    programmerAnimations(fond, vent);
   }
 
   var dernieresDonnees = null;

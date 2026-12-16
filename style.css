@@ -475,3 +475,29 @@ body.leger .volante .ombre { display: none; }
 body.leger.soleil .carte, body.leger.soleil #bloc-horaire, body.leger.soleil #semaine {
   -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(12, 24, 48, 0.82);
 }
+
+/* Autres animations ponctuelles */
+#decor-anim { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 6; overflow: hidden; }
+#decor-anim i { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+/* neige qui tombe */
+.flocon-anim { line-height: 0; }
+.flocon-anim.loin b { display: block; border-radius: 50%; background: radial-gradient(circle, #fff 0, rgba(255, 255, 255, 0.85) 45%, rgba(255, 255, 255, 0) 72%); opacity: 0.7; }
+.flocon-anim.milieu { opacity: 0.85; }
+.flocon-anim.proche { opacity: 0.5; -webkit-filter: blur(2px); filter: blur(2px); }
+body.leger .flocon-anim.proche { -webkit-filter: none; filter: none; }
+/* goutte qui glisse et sa traînée (#decor-anim i est positionné en left/top 0 : la traînée garde ses coordonnées) */
+#decor-anim .trace-goutte { -webkit-transform-origin: 50% 0; transform-origin: 50% 0; border-radius: 40%;
+  -webkit-backdrop-filter: brightness(1.12) contrast(1.05); backdrop-filter: brightness(1.12) contrast(1.05);
+  background: linear-gradient(rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.07));
+  box-shadow: inset 1px 0 1px rgba(255, 255, 255, 0.10), inset -1px 0 1px rgba(0, 0, 0, 0.15); }
+body.leger #decor-anim .trace-goutte { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgba(255, 255, 255, 0.05); }
+/* flash d'orage */
+#decor-anim .flash-orage { width: 100%; height: 100%; background: radial-gradient(ellipse at 85% 10%, rgba(240, 230, 255, 0.9), rgba(200, 180, 255, 0.35) 50%, rgba(180, 160, 255, 0.15)); }
+#decor.eclair-flash .eclair { -webkit-animation: eclatEclair 1.6s ease-out 1; animation: eclatEclair 1.6s ease-out 1; }
+#decor.eclair-flash .lueur-orage { -webkit-animation: eclatEclair 1.6s ease-out 1; animation: eclatEclair 1.6s ease-out 1; }
+@-webkit-keyframes eclatEclair { 0% { opacity: 0.3; } 4% { opacity: 1; } 10% { opacity: 0.4; } 16% { opacity: 1; } 100% { opacity: 1; } }
+@keyframes eclatEclair { 0% { opacity: 0.3; } 4% { opacity: 1; } 10% { opacity: 0.4; } 16% { opacity: 1; } 100% { opacity: 1; } }
+/* étoile filante */
+#decor-anim .etoile-filante { width: 160px; height: 2px; margin-left: -160px; -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%;
+  border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(220, 230, 255, 0.5) 70%, #fff);
+  box-shadow: 0 0 6px rgba(220, 230, 255, 0.6); }
