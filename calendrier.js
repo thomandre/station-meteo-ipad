@@ -139,40 +139,51 @@
     afficherConfettis(duJour.length > 0);
   }
 
-  // Confettis figés le jour d'un anniversaire
+  // ---------- Confettis le jour d'un anniversaire ----------
+  // Des confettis posés (immobiles) ; de temps en temps une salve jaillit du bandeau : les confettis posés
+  // se décrochent et tombent, les nouveaux retombent en voletant et une partie se pose à leur place.
+  var COULEURS = ['#ffcf6b', '#ff6b8b', '#6bd3ff', '#9bff8a', '#c58bff', '#ff9f5a'];
+  var posees = [];   // confettis immobiles : { x, y (en %), l, rond, coul, rot, op }
+  var salvesProgrammees = false, numeroSalve = 0, finSalve = null;
+
+  function calque(id) {
+    var el = $(id);
+    if (!el) { el = document.createElement('div'); el.id = id; document.body.appendChild(el); }
+    return el;
+  }
+  function taille(c) {   // largeur, hauteur
+    return [c.rond ? c.l * 0.8 : c.l, c.rond ? c.l * 0.8 : c.l * 0.45];
+  }
+  function dessinerPosees() {
+    calque('confettis').innerHTML = posees.map(function (c) {
+      var t = taille(c);
+      return '<i style="left:' + c.x.toFixed(1) + '%;top:' + c.y.toFixed(1) + '%;width:' + t[0].toFixed(1) + 'px;height:' + t[1].toFixed(1) +
+             'px;background:' + c.coul + ';border-radius:' + (c.rond ? '50%' : '1px') + ';-webkit-transform:rotate(' + c.rot +
+             'deg);transform:rotate(' + c.rot + 'deg);opacity:' + c.op.toFixed(2) + '"></i>';
+    }).join('');
+  }
+
   function afficherConfettis(oui) {
-    var el = $('confettis');
-    if (!el) {
-      el = document.createElement('div');
-      el.id = 'confettis';
-      document.body.appendChild(el);
+    if (!oui) { posees = []; dessinerPosees(); return; }
+    if (!posees.length) {   // une seule fois : ils ne doivent pas sauter à chaque rafraîchissement du bandeau
+      for (var i = 0; i < 55; i++) {
+        posees.push({ x: Math.random() * 100, y: Math.pow(Math.random(), 3.2) * 100,   // surtout en haut, autour du bandeau
+          l: 5 + Math.random() * 6, rond: Math.random() < 0.3, coul: COULEURS[i % COULEURS.length],
+          rot: Math.floor(Math.random() * 180), op: 0.55 + Math.random() * 0.4 });
+      }
+      dessinerPosees();
     }
-    if (!oui) { el.innerHTML = ''; return; }
-    var couleurs = ['#ffcf6b', '#ff6b8b', '#6bd3ff', '#9bff8a', '#c58bff', '#ff9f5a'], html = '';
-    for (var i = 0; i < 55; i++) {
-      var x = Math.random() * 100, y = Math.pow(Math.random(), 3.2) * 100;   // surtout en haut, autour du bandeau
-      var rond = Math.random() < 0.3, l = 5 + Math.random() * 6;
-      html += '<i style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + (rond ? l * 0.8 : l).toFixed(1) +
-              'px;height:' + (rond ? l * 0.8 : l * 0.45).toFixed(1) + 'px;background:' + couleurs[i % couleurs.length] +
-              ';border-radius:' + (rond ? '50%' : '1px') + ';-webkit-transform:rotate(' + Math.floor(Math.random() * 180) +
-              'deg);transform:rotate(' + Math.floor(Math.random() * 180) + 'deg);opacity:' + (0.55 + Math.random() * 0.4).toFixed(2) +
-              '"></i>';
-    }
-    el.innerHTML = html;
     if (!salvesProgrammees) {   // une salve peu après l'arrivée, puis de temps en temps toute la journée
       salvesProgrammees = true;
       setTimeout(function suivante() {
-        if (!$('confettis') || !$('confettis').innerHTML) { salvesProgrammees = false; return; }   // ce n'est plus le jour J
+        if (!posees.length) { salvesProgrammees = false; return; }   // ce n'est plus le jour J
         salveDeConfettis();
         setTimeout(suivante, (180 + Math.random() * 180) * 1000);
       }, 3000);
     }
   }
 
-  // ---------- Salve animée : les confettis jaillissent du bandeau puis retombent en voletant ----------
   // Uniquement transform/opacity (calculés par la puce graphique), quelques secondes, puis plus rien.
-  var salvesProgrammees = false, numeroSalve = 0, finSalve = null;
-
   function animationsActives() {
     var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     return lire('meteo-animations', null) !== 'non' && !reduit;
@@ -192,56 +203,90 @@
     return '-webkit-animation:' + v + ';animation:' + v + ';';
   }
 
+  // Vol d'un confetti : gravité + forte résistance de l'air (un confetti plane vite) + balancement.
+  // S'arrête s'il atteint, en redescendant, la hauteur « cible » (il se pose), ou sort par le bas.
+  function vol(x, y, vx, vy, cible, W, H) {
+    var chute = hasard(90, 170), balancier = hasard(25, 60), phase = hasard(0, 6.3), freq = hasard(1.6, 3);
+    var dt = 1 / 30, t = 0, etapes = [], prochain = 0, dx = 0, pose = false;
+    while (true) {
+      dx = Math.sin(phase + t * freq) * balancier * Math.min(1, t / 1.5);   // le balancement s'installe en retombant
+      if (t >= prochain) { etapes.push([t, x + dx, y]); prochain += 0.25; }
+      if (cible !== null && vy > 0 && y >= cible && x + dx > 0 && x + dx < W) { pose = true; break; }
+      if (y > H + 20 || t > 12) { break; }
+      vy += 900 * dt;
+      vx -= vx * 2.2 * dt;
+      vy -= (vy - chute) * 3 * dt * (vy > chute ? 1 : 0.15);
+      x += vx * dt; y += vy * dt; t += dt;
+    }
+    if (etapes[etapes.length - 1][0] < t) { etapes.push([t, x + dx, y]); }
+    return { etapes: etapes, duree: t, pose: pose, x: x + dx, y: y };
+  }
+
+  // Un confetti animé : trajet (élément extérieur) + tournoiement (intérieur) ; s'il se pose, il finit à plat
+  function confettiAnime(c, v, retard, n, i, opaciteDepart) {
+    var nomV = 'vol' + n + '_' + i, nomT = 'tour' + n + '_' + i, kf = [], e, pct;
+    for (var k = 0; k < v.etapes.length; k++) {
+      e = v.etapes[k]; pct = k === v.etapes.length - 1 ? 100 : e[0] / v.duree * 100;
+      kf.push([pct.toFixed(1), 'translate3d(' + e[1].toFixed(0) + 'px,' + e[2].toFixed(0) + 'px,0)',
+               v.pose ? (k === 0 ? opaciteDepart : undefined)
+                      : (k === 0 ? opaciteDepart : (k === 1 ? 1 : (pct > 88 ? (1 - (pct - 88) / 12).toFixed(2) : undefined)))]);
+    }
+    var sens = Math.random() < 0.5 ? -1 : 1, axe = Math.random() < 0.5 ? 'rotateX' : 'rotateY';
+    var r0 = c.rot0 === undefined ? hasard(0, 360) : c.rot0;
+    var tours = v.pose ? Math.max(2, Math.round(v.duree * 1.3)) : hasard(4, 9);   // tours entiers : se pose bien à plat
+    var css = keyframes(nomV, kf) + keyframes(nomT, [[0, 'rotate(' + r0.toFixed(0) + 'deg) ' + axe + '(0deg)'],
+      [100, 'rotate(' + c.rot + 'deg) ' + axe + '(' + (sens * tours * 360).toFixed(0) + 'deg)']]);
+    var t = taille(c);
+    var html = '<i class="confetti-vol" style="' + anim(nomV, v.duree, retard) + '"><b style="width:' + t[0].toFixed(1) +
+               'px;height:' + t[1].toFixed(1) + 'px;background:' + c.coul + ';border-radius:' + (c.rond ? '50%' : '1px') +
+               ';opacity:' + c.op.toFixed(2) + ';' + anim(nomT, v.duree, retard) + '"></b></i>';
+    return { css: css, html: html };
+  }
+
   function salveDeConfettis() {
-    if (!animationsActives()) { return; }
+    if (!animationsActives() || !posees.length) { return; }
     var W = window.innerWidth, H = window.innerHeight, n = numeroSalve++;
     var b = $('annivs') ? $('annivs').getBoundingClientRect() : { left: W * 0.3, width: W * 0.4, top: 20, height: 30 };
+    var bx = b.left + b.width / 2, by = b.top + b.height / 2;
     var leger = document.body.className.indexOf('leger') >= 0;
-    var couleurs = ['#ffcf6b', '#ff6b8b', '#6bd3ff', '#9bff8a', '#c58bff', '#ff9f5a'];
-    var css = '', html = '', fin = 0, nb = leger ? 28 : 60;
-    for (var i = 0; i < nb; i++) {
-      // départ : le long du bandeau ; élan vers le haut et sur les côtés
-      var x = b.left + hasard(0.1, 0.9) * b.width, y = b.top + b.height * 0.5;
-      var angle = hasard(-160, -20) * Math.PI / 180, v = hasard(450, 1000);
-      var vx = Math.cos(angle) * v * 1.4, vy = Math.sin(angle) * v;
-      var chute = hasard(90, 170), balancier = hasard(25, 60), phase = hasard(0, 6.3), freq = hasard(1.6, 3);
-      var retard = hasard(0, 0.35), dt = 1 / 30, t = 0, etapes = [], pas = 0.25, prochain = 0, duree;
-      // petite simulation : gravité + forte résistance de l'air (un confetti plane vite)
-      while (true) {
-        if (t >= prochain) {
-          var dx = Math.sin(phase + t * freq) * balancier * Math.min(1, t / 1.5);   // le balancement s'installe en retombant
-          etapes.push([t, (x + dx).toFixed(0), y.toFixed(0)]);
-          prochain += pas;
-        }
-        if (y > H + 20 || t > 9) { break; }
-        vy += 900 * dt;
-        vx -= vx * 2.2 * dt;
-        vy -= (vy - chute) * 3 * dt * (vy > chute ? 1 : 0.15);
-        x += vx * dt; y += vy * dt; t += dt;
-      }
-      duree = t;
-      var nomV = 'vol' + n + '_' + i, nomT = 'tour' + n + '_' + i, kf = [];
-      for (var k = 0; k < etapes.length; k++) {
-        var e = etapes[k], pct = k === etapes.length - 1 ? 100 : e[0] / duree * 100;
-        kf.push([pct.toFixed(1), 'translate3d(' + e[1] + 'px,' + e[2] + 'px,0)',
-                 k === 0 ? 0 : (k === 1 ? 1 : (pct > 88 ? (1 - (pct - 88) / 12).toFixed(2) : undefined))]);
-      }
-      css += keyframes(nomV, kf);
-      // le papier tournoie et bascule (effet « recto / verso » qui scintille)
-      var r0 = hasard(0, 360), sens = Math.random() < 0.5 ? -1 : 1, axe = Math.random() < 0.5 ? 'rotateX' : 'rotateY';
-      css += keyframes(nomT, [[0, 'rotate(' + r0.toFixed(0) + 'deg) ' + axe + '(0deg)'],
-        [100, 'rotate(' + (r0 + sens * hasard(180, 540)).toFixed(0) + 'deg) ' + axe + '(' + (sens * hasard(4, 9) * 360).toFixed(0) + 'deg)']]);
-      var rond = Math.random() < 0.25, l = hasard(6, 11);
-      html += '<i class="confetti-vol" style="' + anim(nomV, duree, retard) + '"><b style="width:' + (rond ? l * 0.8 : l).toFixed(1) +
-              'px;height:' + (rond ? l * 0.8 : l * 0.45).toFixed(1) + 'px;margin:' + (-l / 2).toFixed(1) + 'px 0 0 ' + (-l / 2).toFixed(1) +
-              'px;background:' + couleurs[i % couleurs.length] + ';border-radius:' + (rond ? '50%' : '1px') + ';' + anim(nomT, duree, retard) + '"></b></i>';
-      fin = Math.max(fin, duree + retard);
+    var css = '', html = '', fin = 0, i, c, v, r, a;
+    var nouvelles = [];
+
+    // 1. les confettis posés se décrochent (d'abord ceux près du bandeau, comme soufflés par la salve) et tombent
+    for (i = 0; i < posees.length; i++) {
+      c = posees[i];
+      var px = c.x / 100 * W, py = c.y / 100 * H, dist = Math.sqrt((px - bx) * (px - bx) + (py - by) * (py - by));
+      r = 0.15 + dist / 900 + hasard(0, 0.5);
+      v = vol(px, py, (px - bx) / (dist + 1) * hasard(60, 220), hasard(-120, 20), null, W, H);
+      c.rot0 = c.rot; c.rot = c.rot + hasard(-400, 400);
+      a = confettiAnime(c, v, r, n, 'p' + i, 1);
+      css += a.css; html += a.html; fin = Math.max(fin, v.duree + r);
     }
-    var el = $('confettis-anim');
-    if (!el) { el = document.createElement('div'); el.id = 'confettis-anim'; document.body.appendChild(el); }
+
+    // 2. la salve jaillit du bandeau ; la plupart se posent en redescendant, surtout en haut
+    var nb = leger ? 32 : 60;
+    for (i = 0; i < nb; i++) {
+      c = { l: hasard(5, 11), rond: Math.random() < 0.28, coul: COULEURS[i % COULEURS.length],
+            rot: Math.floor(hasard(0, 180)), op: hasard(0.55, 0.95) };
+      var ang = hasard(-160, -20) * Math.PI / 180, vit = hasard(450, 1000);
+      var cible = Math.random() < 0.9 ? Math.pow(Math.random(), 3.2) * H : null;   // quelques-uns traversent tout l'écran
+      r = hasard(0, 0.35);
+      v = vol(b.left + hasard(0.1, 0.9) * b.width, by, Math.cos(ang) * vit * 1.4, Math.sin(ang) * vit, cible, W, H);
+      a = confettiAnime(c, v, r, n, i, 0);
+      css += a.css; html += a.html; fin = Math.max(fin, v.duree + r);
+      if (v.pose) { c.x = v.x / W * 100; c.y = v.y / H * 100; nouvelles.push(c); }
+    }
+
+    // pendant la salve, les confettis posés sont remplacés par leurs copies animées
+    posees = nouvelles;
+    calque('confettis').innerHTML = '';
+    var el = calque('confettis-anim');
     el.innerHTML = '<style>' + css + '</style>' + html;
     clearTimeout(finSalve);
-    finSalve = setTimeout(function () { el.innerHTML = ''; }, (fin + 0.5) * 1000);
+    finSalve = setTimeout(function () {   // fin : plus aucune animation, les confettis arrivés restent posés
+      dessinerPosees();
+      el.innerHTML = '';
+    }, (fin + 0.3) * 1000);
   }
   window.essaiConfettis = salveDeConfettis;   // pour les essais
 
