@@ -128,10 +128,18 @@
 
   // Parapluie en SVG (l'emoji 🌂 est violet et ne se recolore pas) ; couleur via CSS
   function iconeParapluie(classe) {
+    var dessin;
+    if (classe === 'sec') {
+      // parapluie fermé : pointe, toile repliée, sangle, poignée
+      dessin = '<g transform="rotate(32 12 12)"><path d="M12 1v2.5"/>' +
+               '<path d="M12 3.5Q15.6 10 14.6 15.5H9.4Q8.4 10 12 3.5z"/><path d="M10 12h4"/>' +
+               '<path d="M12 15.5v4.5a2 2 0 0 1-4 0"/></g>';
+    } else {
+      dessin = '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>' +
+               (classe === 'pluie' ? '<path d="M5 15v2M19 15v2M16 18v2"/>' : '');
+    }
     return '<svg class="parapluie ' + classe + '" width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
-      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
-      '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>' +
-      (classe === 'pluie' ? '<path d="M5 15v2M19 15v2M16 18v2"/>' : '') + '</svg>';
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + dessin + '</svg>';
   }
 
   // Résumé de la pluie pour un jour donné, à partir des prévisions horaires.
