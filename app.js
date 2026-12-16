@@ -15,6 +15,8 @@
   var REESSAYER_MS = 2 * 60 * 1000;        // en cas d'échec réseau
   var RECHARGER_PAGE_MS = 6 * 3600 * 1000; // rechargement complet (évite les fuites mémoire)
   var CLE_CACHE = 'meteo-cache-v1';
+  var RAFALES_VENTEUX = 50;   // km/h : journée signalée en jaune
+  var RAFALES_FORT = 80;      // km/h : en orange
 
   var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -115,7 +117,7 @@
       '&timezone=auto&forecast_days=7' +
       '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,' +
-      'precipitation_probability_max,wind_speed_10m_max';
+      'precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max';
   }
 
   // ---------- Affichage ----------
@@ -205,6 +207,14 @@
       '</div>';
   }
 
+  // Journée venteuse : icône + rafales max, sinon rien (la ligne garde sa hauteur)
+  function ventDuJour(j, k) {
+    var rafales = j.wind_gusts_10m_max ? Math.round(j.wind_gusts_10m_max[k]) : 0;
+    if (rafales < RAFALES_VENTEUX) { return '&nbsp;'; }
+    var classe = rafales >= RAFALES_FORT ? 'fort' : 'venteux';
+    return '<span class="' + classe + '">' + iconeVent() + rafales + ' km/h</span>';
+  }
+
   function afficherSemaine(j) {
     var html = '';
     for (var k = 0; k < j.time.length; k++) {
@@ -218,6 +228,7 @@
         '<div class="tmin">' + arrondi(j.temperature_2m_min[k]) + '</div>' +
         '<div class="pluie' + (proba >= 50 ? ' oui' : '') + '">💧 ' + (proba == null ? '–' : proba + ' %') + '</div>' +
         '<div class="mm">' + (j.precipitation_sum[k] >= 0.1 ? decimal(j.precipitation_sum[k]) + ' mm' : '&nbsp;') + '</div>' +
+        '<div class="vent-jour">' + ventDuJour(j, k) + '</div>' +
       '</div>';
     }
     $('semaine').innerHTML = html;

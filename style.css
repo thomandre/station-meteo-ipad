@@ -219,6 +219,10 @@ h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 0 2px 6px; }
 .jour .pluie { font-size: 15px; color: #8a97ab; margin-top: 2px; }
 .jour .pluie.oui { color: #7cc4ff; font-weight: 600; }
 .jour .mm { font-size: 13px; color: #7cc4ff; }
+.jour .vent-jour { font-size: 14px; font-weight: 600; margin-top: 2px; }
+.jour .vent-jour .vent { width: 15px; height: 15px; margin-right: 2px; color: inherit; }
+.vent-jour .venteux { color: #ffd36b; }
+.vent-jour .fort { color: #ff9a5c; }
 
 /* Portrait (768 x 1024) : on empile les deux cartes */
 @media (orientation: portrait) {
