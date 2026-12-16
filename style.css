@@ -352,3 +352,4 @@ body.soleil main, body.soleil #entete { position: relative; z-index: 1; }
   -webkit-filter: blur(2px); filter: blur(2px);
 }
 .flare.hexa { -webkit-filter: blur(0.5px); filter: blur(0.5px); }
+.aigrettes { position: absolute; -webkit-filter: blur(0.4px); filter: blur(0.4px); }

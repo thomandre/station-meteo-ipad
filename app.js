@@ -510,6 +510,27 @@
       '<div class="soleil-disque"></div>';
   }
 
+  // Aigrettes : fines lignes droites qui rayonnent du soleil (diffraction par les lamelles du diaphragme)
+  function aigrettes(sx, sy) {
+    var R = 700, defs = '', traits = '';
+    // [angle en degrés, longueur, épaisseur, opacité]
+    var lignes = [[8, 640, 2.2, 0.85], [53, 420, 1.6, 0.6], [98, 560, 2, 0.75], [143, 680, 2.4, 0.9],
+                  [188, 470, 1.6, 0.6], [233, 380, 1.4, 0.5], [278, 520, 1.8, 0.7], [323, 450, 1.6, 0.6],
+                  [120, 300, 1, 0.45], [165, 340, 1, 0.45], [210, 260, 1, 0.4]];
+    for (var i = 0; i < lignes.length; i++) {
+      var l = lignes[i], a = l[0] * Math.PI / 180;
+      var x2 = R + l[1] * Math.cos(a), y2 = R + l[1] * Math.sin(a);
+      defs += '<linearGradient id="aig' + i + '" gradientUnits="userSpaceOnUse" x1="' + R + '" y1="' + R + '" x2="' +
+              x2.toFixed(0) + '" y2="' + y2.toFixed(0) + '"><stop offset="0" stop-color="#fffaf0" stop-opacity="' + l[3] +
+              '"/><stop offset="0.35" stop-color="#ffe9c4" stop-opacity="' + (l[3] * 0.45).toFixed(2) +
+              '"/><stop offset="1" stop-color="#ffe0b0" stop-opacity="0"/></linearGradient>';
+      traits += '<line x1="' + R + '" y1="' + R + '" x2="' + x2.toFixed(0) + '" y2="' + y2.toFixed(0) +
+                '" stroke="url(#aig' + i + ')" stroke-width="' + l[2] + '" stroke-linecap="round"/>';
+    }
+    return '<svg class="aigrettes" width="' + (2 * R) + '" height="' + (2 * R) + '" style="left:' + (sx - R) + 'px;top:' +
+           (sy - R) + 'px"><defs>' + defs + '</defs>' + traits + '</svg>';
+  }
+
   // Lens flare : reflets alignés du soleil (coin haut droit) vers la gauche de l'écran, + traînée horizontale
   function lensFlare() {
     var W = window.innerWidth, H = window.innerHeight;
@@ -528,7 +549,7 @@
       [1.62, 66, '255,170,110', 0.08, 0.26, 'hexa'],
       [1.86, 36, '130,190,255', 0.12, 0.32, 'rond']
     ];
-    var html = '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>';
+    var html = '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>' + aigrettes(sx, sy);
     for (var i = 0; i < reflets.length; i++) {
       var r = reflets[i], t = r[0], d = r[1], c = r[2];
       var x = sx + (cx - sx) * t - d / 2, y = sy + (cy - sy) * t - d / 2;
