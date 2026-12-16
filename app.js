@@ -398,58 +398,107 @@
 
   function hasard(min, max) { return min + Math.random() * (max - min); }
 
-  // Bord irrégulier (fait de bosses arrondies) pour la neige, dans un repère 200 x 24
-  function bordNeige(yMin, yMax, bas) {
-    var d = 'M0 ' + bas + ' L0 ' + hasard(yMin, yMax).toFixed(1), x = 0;
-    while (x < 200) {
-      var pasX = hasard(10, 26), haut = hasard(yMin, yMax);
-      d += ' Q' + (x + pasX / 2).toFixed(1) + ' ' + (haut - hasard(2, 6)).toFixed(1) + ' ' +
-           Math.min(200, x + pasX).toFixed(1) + ' ' + haut.toFixed(1);
-      x += pasX;
+  // ----- Neige -----
+
+  // Chemin lissé (Catmull-Rom -> Bézier) passant par une liste de points [x, y]
+  function cheminLisse(pts) {
+    var d = 'M' + pts[0][0].toFixed(1) + ' ' + pts[0][1].toFixed(1);
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[Math.max(i - 1, 0)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(i + 2, pts.length - 1)];
+      d += ' C' + (p1[0] + (p2[0] - p0[0]) / 6).toFixed(1) + ' ' + (p1[1] + (p2[1] - p0[1]) / 6).toFixed(1) + ' ' +
+           (p2[0] - (p3[0] - p1[0]) / 6).toFixed(1) + ' ' + (p2[1] - (p3[1] - p1[1]) / 6).toFixed(1) + ' ' +
+           p2[0].toFixed(1) + ' ' + p2[1].toFixed(1);
     }
-    return d + ' L200 ' + bas + ' Z';
+    return d;
+  }
+
+  // Épaisseur de neige le long d'un bord (repère 0..200) : plus épaisse dans les coins, quelques bosses
+  function profilNeige(base, coins, nbBosses, ampBosses) {
+    var bosses = [];
+    for (var b = 0; b < nbBosses; b++) { bosses.push([hasard(15, 185), hasard(8, 22), hasard(0.4, 1) * ampBosses]); }
+    var pts = [];
+    for (var x = 0; x <= 200; x += 5) {
+      var h = base + coins * (Math.exp(-Math.pow(x / 28, 2)) + Math.exp(-Math.pow((200 - x) / 28, 2)));
+      for (b = 0; b < bosses.length; b++) { h += bosses[b][2] * Math.exp(-Math.pow((x - bosses[b][0]) / bosses[b][1], 2)); }
+      pts.push([x, h + hasard(-0.6, 0.6)]);
+    }
+    return pts;
   }
 
   var numeroSvg = 0;
-  // Tas de neige au bas d'un bloc : trois couches en dégradé + quelques paillettes
+
+  // Congère au bas d'un bloc (repère 200 x 40, posée sur le bas)
   function congere() {
     var id = 'nv' + (numeroSvg++);
+    var prof = profilNeige(7, 16, 4, 7);
+    var crete = prof.map(function (p) { return [p[0], 40 - p[1]]; });
+    var ombre = prof.map(function (p) { return [p[0], 40 - p[1] - 2.5]; });
+    var corps = cheminLisse(crete) + ' L200 40 L0 40 Z';
     var paillettes = '';
-    for (var i = 0; i < 10; i++) {
-      paillettes += '<circle cx="' + hasard(4, 196).toFixed(1) + '" cy="' + hasard(15, 22).toFixed(1) +
-                    '" r="0.5" fill="#fff" opacity="' + hasard(0.5, 1).toFixed(2) + '"/>';
+    for (var i = 0; i < 16; i++) {
+      var k = Math.floor(hasard(1, crete.length - 1));
+      paillettes += '<circle cx="' + crete[k][0].toFixed(1) + '" cy="' + (crete[k][1] + hasard(1, 6)).toFixed(1) +
+                    '" r="' + hasard(0.35, 0.7).toFixed(2) + '" fill="#fff" opacity="' + hasard(0.6, 1).toFixed(2) + '"/>';
     }
-    return '<svg class="congere" viewBox="0 0 200 24" preserveAspectRatio="none">' +
+    return '<svg class="congere" viewBox="0 0 200 40" preserveAspectRatio="none">' +
       '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e3f5"/></linearGradient></defs>' +
-      '<path d="' + bordNeige(1, 8, 24) + '" fill="#7f95b3" opacity="0.55"/>' +
-      '<path d="' + bordNeige(5, 12, 24) + '" fill="#c3d3ea"/>' +
-      '<path d="' + bordNeige(9, 16, 24) + '" fill="url(#' + id + ')"/>' + paillettes + '</svg>';
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#eef4fc"/>' +
+      '<stop offset="1" stop-color="#b8cbe6"/></linearGradient></defs>' +
+      '<path d="' + cheminLisse(ombre) + ' L200 40 L0 40 Z" fill="#5d7598" opacity="0.45"/>' +
+      '<path d="' + corps + '" fill="url(#' + id + ')"/>' +
+      '<path d="' + cheminLisse(crete) + '" fill="none" stroke="#ffffff" stroke-width="1.5" ' +
+        'vector-effect="non-scaling-stroke" opacity="0.9"/>' + paillettes + '</svg>';
   }
 
-  // Fine couche de neige posée sur le haut d'un bloc
+  // Couche de neige posée sur le dessus d'un bloc (repère 200 x 24, le bord du bloc est à y = 14).
+  // Bosses irrégulières, bouts arrondis qui retombent sur les côtés.
   function chapeauNeige() {
-    var d = 'M0 0 L200 0 L200 ' + hasard(3, 6).toFixed(1), x = 200;
-    while (x > 0) {
-      var pasX = hasard(8, 22), y = hasard(2, 8);
-      d += ' Q' + (x - pasX / 2).toFixed(1) + ' ' + (y + hasard(1, 4)).toFixed(1) + ' ' +
-           Math.max(0, x - pasX).toFixed(1) + ' ' + y.toFixed(1);
-      x -= pasX;
-    }
-    return '<svg class="chapeau" viewBox="0 0 200 10" preserveAspectRatio="none">' +
-      '<path d="' + d + ' Z" fill="#f4f8ff"/></svg>';
+    var id = 'nc' + (numeroSvg++);
+    var prof = profilNeige(4.5, 0, 7, 5.5);
+    var dessus = prof.map(function (p) {
+      var bout = Math.min(1, p[0] / 7, (200 - p[0]) / 7);          // 0 aux extrémités -> bouts arrondis
+      return [p[0], 14 - p[1] * Math.sqrt(Math.max(bout, 0))];
+    });
+    var dessous = [];
+    for (var x = 200; x >= 0; x -= 8) { dessous.push([x, 14 + hasard(0.8, 3.5)]); }   // la neige déborde un peu
+    return '<svg class="chapeau" viewBox="0 0 200 24" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eef4fc"/>' +
+      '<stop offset="1" stop-color="#b9cbe5"/></linearGradient></defs>' +
+      '<path d="' + cheminLisse(dessus) + ' ' + cheminLisse(dessous).replace('M', 'L') + ' Z" fill="url(#' + id + ')"/>' +
+      '<path d="' + cheminLisse(dessus) + '" fill="none" stroke="#fff" stroke-width="1.3" vector-effect="non-scaling-stroke"/>' +
+      '</svg>';
   }
 
-  // Quelques flocons immobiles, devant et autour des blocs
-  function flocons() {
-    var html = '';
-    for (var i = 0; i < 46; i++) {
-      var t = hasard(2, 6);
-      html += '<i class="flocon" style="left:' + hasard(0, 100).toFixed(1) + '%;top:' + hasard(0, 100).toFixed(1) +
-              '%;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px;opacity:' + hasard(0.25, 0.8).toFixed(2) +
-              (t > 4.5 ? ';-webkit-filter:blur(1px);filter:blur(1px)' : '') + '"></i>';
+  // Petites stalactites de glace sous la couche du dessus
+  function stalactites() {
+    var html = '', n = Math.floor(hasard(4, 8));
+    for (var i = 0; i < n; i++) {
+      html += '<i class="glacon" style="left:' + hasard(4, 96).toFixed(1) + '%;width:' + hasard(5, 9).toFixed(1) +
+              'px;height:' + hasard(10, 26).toFixed(0) + 'px"></i>';
     }
     return html;
+  }
+
+  // Flocon à six branches
+  function flocon(taille) {
+    var branche = '<path d="M12 12V2M12 5l-2.2-2.2M12 5l2.2-2.2M12 8.5l-3-3M12 8.5l3-3"/>', g = '';
+    for (var r = 0; r < 360; r += 60) { g += '<g transform="rotate(' + r + ' 12 12)">' + branche + '</g>'; }
+    return '<svg width="' + taille.toFixed(1) + '" height="' + taille.toFixed(1) + '" viewBox="0 0 24 24" fill="none" ' +
+           'stroke="#fff" stroke-width="1.4" stroke-linecap="round">' + g + '</svg>';
+  }
+
+  function flocons() {
+    var html = '';
+    for (var i = 0; i < 34; i++) {
+      var proche = Math.random() < 0.18;                       // quelques gros flocons flous, « près de l'œil »
+      var t = proche ? hasard(18, 30) : hasard(6, 14);
+      html += '<i class="flocon" style="left:' + hasard(0, 98).toFixed(1) + '%;top:' + hasard(0, 97).toFixed(1) +
+              '%;opacity:' + (proche ? hasard(0.25, 0.45) : hasard(0.45, 0.9)).toFixed(2) +
+              ';-webkit-transform:rotate(' + hasard(0, 60).toFixed(0) + 'deg);transform:rotate(' + hasard(0, 60).toFixed(0) + 'deg)' +
+              (proche ? ';-webkit-filter:blur(1.5px);filter:blur(1.5px)' : '') + '">' + flocon(t) + '</i>';
+    }
+    return '<div class="givre"></div>' + html;
   }
 
   // Gouttes d'eau posées sur la vitre : elles grossissent et éclaircissent ce qu'il y a dessous
@@ -479,9 +528,9 @@
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
-      var anciens = blocs[k].querySelectorAll('.congere, .chapeau');
+      var anciens = blocs[k].querySelectorAll('.congere, .chapeau, .glacon');
       for (var m = 0; m < anciens.length; m++) { blocs[k].removeChild(anciens[m]); }
-      if (neige) { blocs[k].insertAdjacentHTML('beforeend', chapeauNeige() + congere()); }
+      if (neige) { blocs[k].insertAdjacentHTML('beforeend', stalactites() + chapeauNeige() + congere()); }
     }
     var calque = $('decor');
     if (!calque) {
