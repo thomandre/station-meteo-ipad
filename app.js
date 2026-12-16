@@ -578,6 +578,32 @@
   }
 
   // ----- Nuit étoilée : étoiles + lune dans sa phase réelle -----
+  // Cratères de la face visible : quelques grands cratères nommés + une quarantaine de petits, toujours aux mêmes places
+  var CRATERES_LUNE = (function () {
+    var liste = [
+      [0.30, 0.38, 0.075],   // Théophile
+      [0.36, 0.48, 0.06],    // Catherine
+      [0.82, 0.05, 0.06],    // Langrenus
+      [0.74, 0.42, 0.07],    // Pétau
+      [-0.05, 0.18, 0.085],  // Ptolémée
+      [-0.02, 0.30, 0.06],   // Alphonse
+      [-0.15, 0.86, 0.09],   // Clavius
+      [0.12, 0.62, 0.06],    // Maurolycus
+      [0.55, -0.55, 0.05],   // Posidonius
+      [-0.30, -0.04, 0.05]   // Copernic
+    ];
+    var graine = 42;
+    function alea() { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; }
+    while (liste.length < 52) {
+      var x = alea() * 2 - 1, y = alea() * 2 - 1;
+      if (x * x + y * y > 0.88) { continue; }
+      var dansMer = (y < 0.25 && x < 0.45 && x > -0.75 && alea() < 0.75);   // moins de cratères dans les mers
+      if (dansMer) { continue; }
+      liste.push([x, y, 0.02 + Math.pow(alea(), 2.5) * 0.05]);
+    }
+    return liste;
+  })();
+
   function phaseLune() {   // 0 = nouvelle lune, 0.5 = pleine lune
     // essai : &lune=0.25 (fraction du cycle) ou &lune=7 (âge en jours)
     var essai = /[?&]lune=([\d.]+)/.exec(location.search);
@@ -628,6 +654,21 @@
       var c = cratères[i];
       points += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r).toFixed(2) + '" fill="url(#eclat-lune)"/>';
     }
+    // cratères en relief : côté éclairé / côté dans l'ombre selon la direction du soleil,
+    // très marqués près du terminateur (soleil rasant), presque invisibles là où le soleil tombe de face
+    var relief = '', kSigne = croissante ? k : -k;
+    for (i = 0; i < CRATERES_LUNE.length; i++) {
+      var cr = CRATERES_LUNE[i], cxr = cr[0], cyr = cr[1];
+      var bord = Math.sqrt(Math.max(0, 1 - cyr * cyr));
+      var xt = (croissante ? 1 : -1) * kSigne * bord;              // abscisse du terminateur à cette latitude
+      var eclaire = croissante ? cxr > xt : cxr < xt;
+      if (!eclaire) { continue; }
+      var proximite = Math.max(0, 1 - Math.abs(cxr - xt) / 0.75);
+      var rx = cr[2] * r * Math.max(0.35, Math.sqrt(Math.max(0, 1 - cxr * cxr - cyr * cyr * 0.3)));
+      relief += '<ellipse cx="' + X(cxr) + '" cy="' + Y(cyr) + '" rx="' + rx.toFixed(2) + '" ry="' + (cr[2] * r).toFixed(2) +
+                '" fill="url(#' + (croissante ? 'cratere-d' : 'cratere-g') + ')" opacity="' + (0.15 + 0.85 * proximite).toFixed(2) + '"/>';
+    }
+    detail += relief;
     detail += points + '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) +
               '" filter="url(#relief-lune)" opacity="0.18"/>';
     var t = 4 * r;
@@ -642,6 +683,12 @@
       '<filter id="mers-lune" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="' + (2.2 / r).toFixed(3) +
       '" numOctaves="3" seed="5" result="bruit"/><feDisplacementMap in="SourceGraphic" in2="bruit" scale="' + (r * 0.22).toFixed(1) +
       '" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="' + (r * 0.018).toFixed(2) + '"/></filter>' +
+      '<linearGradient id="cratere-d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.75"/>' +
+      '<stop offset="0.35" stop-color="#b8b2a2" stop-opacity="0.35"/><stop offset="0.7" stop-color="#5f5b52" stop-opacity="0.75"/>' +
+      '<stop offset="1" stop-color="#4a4740" stop-opacity="0.85"/></linearGradient>' +
+      '<linearGradient id="cratere-g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.75"/>' +
+      '<stop offset="0.35" stop-color="#b8b2a2" stop-opacity="0.35"/><stop offset="0.7" stop-color="#5f5b52" stop-opacity="0.75"/>' +
+      '<stop offset="1" stop-color="#4a4740" stop-opacity="0.85"/></linearGradient>' +
       '<radialGradient id="eclat-lune"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.3" stop-color="#fffdf5" stop-opacity="0.45"/>' +
       '<stop offset="1" stop-color="#fffdf5" stop-opacity="0"/></radialGradient>' +
       '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (12 / r).toFixed(3) +
@@ -649,7 +696,7 @@
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + t + '" fill="url(#halo-lune)"/>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#3a4666" fill-opacity="0.2"/>' +       // lumière cendrée, très discrète
       '<g clip-path="url(#part-eclairee)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#sol-lune)"/>' +
-      '<g filter="url(#flou-lune)">' + detail + '</g></g></svg>';
+      detail + '</g></svg>';
   }
   function cielEtoile() {
     var W = window.innerWidth, html = '';
