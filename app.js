@@ -290,11 +290,8 @@
     for (i = 1; i < n; i++) {
       var heure = h.time[debut + i].slice(11, 13);
       if (heure === '00') {
-        var jd = dateDuJour(h.time[debut + i].slice(0, 10));
         s += '<line x1="' + x(i) + '" y1="' + hautIcones + '" x2="' + x(i) + '" y2="' + yBasPluie +
-             '" stroke="#3b475c" stroke-dasharray="4 4"/>' +
-             '<text x="' + (x(i) + 6) + '" y="' + (yBasPluie - 6) + '" fill="#8a97ab" font-size="14">' +
-             JOURS[jd.getDay()] + '</text>';
+             '" stroke="#3b475c" stroke-dasharray="4 4"/>';   // le nom du jour est sur l'axe, à minuit
       }
     }
 
@@ -318,17 +315,24 @@
          ' Z" fill="url(#degrade)"/>';
     s += '<path d="' + ligne + '" fill="none" stroke="#ffb86b" stroke-width="3" stroke-linejoin="round"/>';
 
-    // Libellés toutes les 3 heures
-    for (i = 0; i < n; i += 3) {
+    // Libellés aux heures rondes (0h, 3h, 6h…) : minuit tombe toujours sur une graduation,
+    // où l'on écrit le nom du jour. « Maint. » au début, sans collision avec la graduation suivante.
+    for (i = 0; i < n; i++) {
+      var hh = +h.time[debut + i].slice(11, 13);
+      if (i !== 0 && (hh % 3 !== 0 || i < 2)) { continue; }
       var xi = x(i);
-      var hh = h.time[debut + i].slice(11, 13);
       var desc = decrire(h.weather_code[debut + i], h.is_day[debut + i]);
       s += '<text x="' + xi + '" y="' + (hautIcones - 6) + '" text-anchor="middle" font-size="24">' + desc.i + '</text>';
       s += '<circle cx="' + xi + '" cy="' + y(temps[i]) + '" r="4" fill="#ffb86b"/>';
       s += '<text x="' + xi + '" y="' + (y(temps[i]) - 10) + '" text-anchor="middle" font-size="18" fill="#e8eef7">' +
            arrondi(temps[i]) + '</text>';
-      s += '<text x="' + xi + '" y="' + (H - 5) + '" text-anchor="middle" font-size="15" fill="#8a97ab">' +
-           (i === 0 ? 'Maint.' : (+hh) + 'h') + '</text>';
+      if (i > 0 && hh === 0) {
+        s += '<text x="' + xi + '" y="' + (H - 5) + '" text-anchor="middle" font-size="15" font-weight="600" ' +
+             'fill="#e8eef7">' + JOURS[dateDuJour(h.time[debut + i].slice(0, 10)).getDay()] + '</text>';
+      } else {
+        s += '<text x="' + xi + '" y="' + (H - 5) + '" text-anchor="middle" font-size="15" fill="#8a97ab">' +
+             (i === 0 ? 'Maint.' : hh + 'h') + '</text>';
+      }
     }
 
     s += '</svg>';
