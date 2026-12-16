@@ -493,75 +493,58 @@
     return html;
   }
 
-  // ----- Grand ciel bleu : soleil dans le coin, halo et rayons doux -----
+  // ----- Grand ciel bleu : soleil dans le coin (halo + disque) ; le reste est dans le lens flare -----
   function soleilDuCoin() {
-    var rayons = '';
-    for (var a = 0; a < 360; a += 15) {
-      var long = (a / 15) % 2 ? 230 : 300;
-      rayons += '<path d="M300 300 L' + (300 + long * Math.cos((a - 2.5) * Math.PI / 180)).toFixed(0) + ' ' +
-                (300 + long * Math.sin((a - 2.5) * Math.PI / 180)).toFixed(0) + ' L' +
-                (300 + long * Math.cos((a + 2.5) * Math.PI / 180)).toFixed(0) + ' ' +
-                (300 + long * Math.sin((a + 2.5) * Math.PI / 180)).toFixed(0) + ' Z"/>';
-    }
-    return '<div class="soleil-halo"></div>' +
-      '<svg class="soleil-rayons" viewBox="0 0 600 600"><defs><radialGradient id="ray">' +
-      '<stop offset="0.1" stop-color="#fff6d8" stop-opacity="0.35"/><stop offset="1" stop-color="#fff6d8" stop-opacity="0"/>' +
-      '</radialGradient></defs><g fill="url(#ray)">' + rayons + '</g></svg>' +
-      '<div class="soleil-disque"></div>';
+    return '<div class="soleil-halo"></div><div class="soleil-disque"></div>';
   }
 
-  // Aigrettes : fines lignes droites qui rayonnent du soleil (diffraction par les lamelles du diaphragme)
+  // ----- Lens flare façon photo d'iPhone -----
+  // Étoile de fines aigrettes courtes autour de la source
   function aigrettes(sx, sy) {
-    var R = 700, defs = '', traits = '';
-    // [angle en degrés, longueur, épaisseur, opacité]
-    var lignes = [[8, 640, 2.2, 0.85], [53, 420, 1.6, 0.6], [98, 560, 2, 0.75], [143, 680, 2.4, 0.9],
-                  [188, 470, 1.6, 0.6], [233, 380, 1.4, 0.5], [278, 520, 1.8, 0.7], [323, 450, 1.6, 0.6],
-                  [120, 300, 1, 0.45], [165, 340, 1, 0.45], [210, 260, 1, 0.4]];
-    for (var i = 0; i < lignes.length; i++) {
-      var l = lignes[i], a = l[0] * Math.PI / 180;
-      var x2 = R + l[1] * Math.cos(a), y2 = R + l[1] * Math.sin(a);
+    var R = 220, defs = '', traits = '', n = 24;
+    for (var i = 0; i < n; i++) {
+      var a = (i * 360 / n + hasard(-3, 3)) * Math.PI / 180;
+      var long = i % 2 ? hasard(70, 120) : hasard(130, 200), op = i % 2 ? 0.55 : 0.85;
+      var x2 = R + long * Math.cos(a), y2 = R + long * Math.sin(a);
       defs += '<linearGradient id="aig' + i + '" gradientUnits="userSpaceOnUse" x1="' + R + '" y1="' + R + '" x2="' +
-              x2.toFixed(0) + '" y2="' + y2.toFixed(0) + '"><stop offset="0" stop-color="#fffaf0" stop-opacity="' + l[3] +
-              '"/><stop offset="0.35" stop-color="#ffe9c4" stop-opacity="' + (l[3] * 0.45).toFixed(2) +
-              '"/><stop offset="1" stop-color="#ffe0b0" stop-opacity="0"/></linearGradient>';
+              x2.toFixed(0) + '" y2="' + y2.toFixed(0) + '"><stop offset="0" stop-color="#fffaf0" stop-opacity="' + op +
+              '"/><stop offset="1" stop-color="#ffe6c0" stop-opacity="0"/></linearGradient>';
       traits += '<line x1="' + R + '" y1="' + R + '" x2="' + x2.toFixed(0) + '" y2="' + y2.toFixed(0) +
-                '" stroke="url(#aig' + i + ')" stroke-width="' + l[2] + '" stroke-linecap="round"/>';
+                '" stroke="url(#aig' + i + ')" stroke-width="' + (i % 2 ? 1 : 1.6) + '" stroke-linecap="round"/>';
     }
     return '<svg class="aigrettes" width="' + (2 * R) + '" height="' + (2 * R) + '" style="left:' + (sx - R) + 'px;top:' +
            (sy - R) + 'px"><defs>' + defs + '</defs>' + traits + '</svg>';
   }
 
-  // Lens flare : reflets alignés du soleil (coin haut droit) vers la gauche de l'écran, + traînée horizontale
+  function tache(x, y, d, fond, classe) {
+    return '<i class="flare ' + (classe || '') + '" style="left:' + (x - d / 2).toFixed(0) + 'px;top:' + (y - d / 2).toFixed(0) +
+           'px;width:' + d.toFixed(0) + 'px;height:' + d.toFixed(0) + 'px;background:' + fond + '"></i>';
+  }
+
   function lensFlare() {
     var W = window.innerWidth, H = window.innerHeight;
-    var sx = W + 20, sy = 20;                  // centre du soleil
-    // le dernier reflet (position 1.86) arrive à gauche, ~20 % au-dessus du coin bas gauche
-    var ex = W * 0.04, ey = H * 0.80;
-    var cx = sx + (ex - sx) / 1.86, cy = sy + (ey - sy) / 1.86;
-    // [position le long de l'axe (0 = soleil, 1.86 = point d'arrivée à gauche), diamètre, couleur r,g,b, opacité du centre, du bord, forme]
-    var reflets = [
-      [0.20, 80, '255,225,160', 0.10, 0.28, 'rond'],
-      [0.40, 24, '255,200,120', 0.35, 0.45, 'rond'],
-      [0.60, 120, '90,230,200', 0.05, 0.22, 'hexa'],
-      [0.80, 44, '200,140,255', 0.10, 0.30, 'rond'],
-      [1.15, 16, '255,245,215', 0.45, 0.55, 'rond'],
-      [1.38, 170, '110,240,190', 0.00, 0.16, 'anneau'],
-      [1.62, 66, '255,170,110', 0.08, 0.26, 'hexa'],
-      [1.86, 36, '130,190,255', 0.12, 0.32, 'rond']
-    ];
-    // voile : lumière diffuse et chaude qui délave l'image autour du soleil (baisse de contraste)
-    var html = '<i class="flare-voile" style="left:' + (sx - 900) + 'px;top:' + (sy - 900) + 'px"></i>' +
-               '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>' + aigrettes(sx, sy);
-    for (var i = 0; i < reflets.length; i++) {
-      var r = reflets[i], t = r[0], d = r[1], c = r[2];
-      var x = sx + (cx - sx) * t - d / 2, y = sy + (cy - sy) * t - d / 2;
-      var fond = r[5] === 'anneau'
-        ? 'radial-gradient(circle, rgba(' + c + ',0) 52%, rgba(' + c + ',' + r[4] + ') 64%, rgba(' + c + ',0) 71%)'
-        : 'radial-gradient(circle, rgba(' + c + ',' + r[3] + ') 0, rgba(' + c + ',' + r[3] + ') 50%, rgba(' + c + ',' + r[4] +
-          ') 66%, rgba(' + c + ',0) 71%)';
-      html += '<i class="flare ' + r[5] + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + d +
-              'px;height:' + d + 'px;background:' + fond + '"></i>';
+    var sx = W - 30, sy = 30;                          // la source (le soleil, dans le coin)
+    var ex = W * 0.04, ey = H * 0.80;                  // le reflet opposé (petit point vert), à gauche
+    var dx = ex - sx, dy = ey - sy, L = Math.sqrt(dx * dx + dy * dy), ux = dx / L, uy = dy / L;
+    function surAxe(t) { return [sx + dx * t, sy + dy * t]; }
+
+    // voile diffus et chaud autour de la source
+    var html = '<i class="flare-voile" style="left:' + (sx - 900) + 'px;top:' + (sy - 900) + 'px"></i>';
+    // deux très grands disques à peine visibles, entre la source et le centre
+    var p1 = surAxe(0.30), p2 = surAxe(0.36);
+    html += tache(p1[0], p1[1], H * 0.62, 'radial-gradient(circle, rgba(255,255,255,0.06) 0, rgba(255,255,255,0.06) 66%, rgba(255,255,255,0) 71%)', 'disque');
+    html += tache(p2[0], p2[1], H * 0.50, 'radial-gradient(circle, rgba(215,235,255,0.05) 0, rgba(215,235,255,0.05) 66%, rgba(215,235,255,0) 71%)', 'disque');
+    // franges colorées tout près de la source, décalées vers le centre
+    var franges = [[80, 60, '90,200,255', 0.55], [125, 80, '100,255,180', 0.40], [170, 66, '255,110,210', 0.32], [215, 44, '120,160,255', 0.40]];
+    for (var i = 0; i < franges.length; i++) {
+      var f = franges[i];
+      html += tache(sx + ux * f[0] + hasard(-6, 6), sy + uy * f[0] + hasard(-6, 6), f[1],
+                    'radial-gradient(circle, rgba(' + f[2] + ',' + f[3] + ') 0, rgba(' + f[2] + ',0) 70%)', 'frange');
     }
+    // le petit point vert, symétrique de la source
+    html += tache(ex, ey, 40, 'radial-gradient(circle, rgba(160,255,170,0.95) 0, rgba(110,240,140,0.55) 16%, rgba(90,220,120,0.12) 42%, rgba(90,220,120,0) 70%)');
+    // l'étoile d'aigrettes
+    html += aigrettes(sx, sy);
     return html;
   }
 
