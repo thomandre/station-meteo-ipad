@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header id="entete">
@@ -53,33 +53,30 @@
       </div>
       <div class="message" id="r-ville-message"></div>
 
-      <h4>Calendrier</h4>
-      <div class="ligne">
-        <label for="r-saints">Fêtes du jour</label>
-        <select id="r-saints">
-          <option value="tous">Saint du jour, tous les jours</option>
-          <option value="famille">Seulement « Bonne fête » pour la famille</option>
-          <option value="aucun">Ne pas afficher</option>
-        </select>
+      <h4>Fêtes du jour</h4>
+      <div class="segments" id="r-saints">
+        <button data-val="tous">Saint du jour</button><button data-val="famille">Seulement la famille</button><button data-val="aucun">Rien</button>
       </div>
       <div class="note">« Bonne fête » s’affiche quand un prénom de la liste des anniversaires correspond au saint du jour.</div>
 
       <h4>Anniversaires</h4>
       <div class="ligne">
         <input id="r-nom" type="text" placeholder="Prénom" autocomplete="off" autocorrect="off">
-        <select id="r-jour"></select>
-        <select id="r-mois"></select>
         <input id="r-annee" type="number" placeholder="Année (facultatif)" min="1900">
-        <button id="r-ajouter">Ajouter</button>
       </div>
+      <div class="sous-titre">Mois</div>
+      <div class="grille grille-mois" id="r-mois"></div>
+      <div class="sous-titre">Jour</div>
+      <div class="grille grille-jours" id="r-jour"></div>
+      <div class="ligne"><button id="r-ajouter">Ajouter</button></div>
       <div class="message" id="r-message"></div>
       <ul id="r-liste"></ul>
       <p class="note">Ces informations restent sur cet iPad et ne sont envoyées nulle part.</p>
     </div>
   </div>
 
-  <script src="app.js?v=2"></script>
-  <script src="saints.js?v=2"></script>
-  <script src="calendrier.js?v=2"></script>
+  <script src="app.js?v=3"></script>
+  <script src="saints.js?v=3"></script>
+  <script src="calendrier.js?v=3"></script>
 </body>
 </html>
