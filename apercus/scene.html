@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<!-- Simulation de rendu : iPad mini 2 dans son cadre imprimé, au mur.
+     Échelle : 3 px = 1 mm. Ouvrir via le serveur local : /apercus/scene.html?scene=cuisine
+     Scènes : cuisine, entree, soir, anniversaire -->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Aperçu mural</title>
+<style>
+  :root {
+    --mm: 3px;
+    --cadre: #f2f0ea;
+    --cadre-ombre: rgba(0, 0, 0, 0.28);
+    --mur: #ece6dc;
+  }
+  html, body { margin: 0; }
+  body {
+    width: 1600px; height: 1000px; overflow: hidden; position: relative;
+    background: var(--mur);
+    font-family: -apple-system, "Helvetica Neue", sans-serif;
+  }
+  /* Grain du mur (bruit SVG) + lumière qui tombe du haut */
+  .mur, .lumiere, .nuit { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+  .mur {
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.09 0'/></filter><rect width='300' height='300' filter='url(%23n)'/></svg>");
+  }
+  .lumiere {
+    background: radial-gradient(ellipse 1300px 900px at 40% -10%, rgba(255, 250, 240, 0.55), rgba(255, 255, 255, 0) 60%),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0) 55%, rgba(0, 0, 0, 0.10));
+  }
+
+  /* Cadre : 213,2 x 147,9 mm, rayon 6 mm */
+  .cadre {
+    position: absolute;
+    width: calc(213.2 * var(--mm)); height: calc(147.9 * var(--mm));
+    left: calc(800px - 213.2 * var(--mm) / 2); top: 170px;
+    border-radius: calc(6 * var(--mm));
+    background:
+      linear-gradient(160deg, rgba(255, 255, 255, 0.35), rgba(255, 255, 255, 0) 45%, rgba(0, 0, 0, 0.06)),
+      var(--cadre);
+    box-shadow:
+      0 2px 0 rgba(255, 255, 255, 0.4) inset,
+      0 -3px 0 rgba(0, 0, 0, 0.08) inset,
+      8px 22px 30px var(--cadre-ombre),
+      2px 6px 8px rgba(0, 0, 0, 0.18);
+    z-index: 2;
+  }
+  /* Ouverture de l'écran : 162 x 122 mm, centrée, chanfrein de 2,2 mm */
+  .ouverture {
+    position: absolute;
+    width: calc(162 * var(--mm)); height: calc(122 * var(--mm));
+    left: calc((213.2 - 162) / 2 * var(--mm)); top: calc((147.9 - 122) / 2 * var(--mm));
+    background: #050608;
+    border-radius: 3px;
+    box-shadow: 0 0 0 calc(2.2 * var(--mm)) rgba(0, 0, 0, 0.10), 0 3px 8px rgba(0, 0, 0, 0.6) inset;
+    overflow: hidden;
+  }
+  /* Écran actif 160,5 x 120,4 mm : la page (1024 x 768) réduite */
+  .ecran {
+    position: absolute;
+    left: calc(0.75 * var(--mm)); top: calc(0.8 * var(--mm));
+    width: calc(160.5 * var(--mm)); height: calc(120.4 * var(--mm));
+    overflow: hidden;
+  }
+  .ecran iframe {
+    width: 1024px; height: 768px; border: 0;
+    transform: scale(0.47021); transform-origin: 0 0;
+  }
+  .reflet {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;
+    background: linear-gradient(115deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0) 35%, rgba(255, 255, 255, 0) 70%, rgba(255, 255, 255, 0.04));
+  }
+  /* Trou du bouton home : Ø 13 mm, centre à 17,6 mm du bord droit */
+  .home {
+    position: absolute;
+    width: calc(13 * var(--mm)); height: calc(13 * var(--mm));
+    right: calc((17.6 - 6.5) * var(--mm)); top: calc((147.9 / 2 - 6.5) * var(--mm));
+    border-radius: 50%;
+    background: radial-gradient(circle, #15171b 0 54%, #0b0c0e 56% 100%);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.55) inset;
+  }
+  .home::after { /* le petit carré du bouton */
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 9px; height: 9px; margin: -5px 0 0 -5px;
+    border: 1.5px solid #3a3d44; border-radius: 3px;
+  }
+
+  /* Interrupteur 80 x 80 mm (échelle) */
+  .interrupteur {
+    position: absolute; width: calc(80 * var(--mm)); height: calc(80 * var(--mm));
+    left: 120px; top: 360px; border-radius: 10px; z-index: 2;
+    background: linear-gradient(160deg, #ffffff, #ecebe7);
+    box-shadow: 4px 10px 16px rgba(0, 0, 0, 0.18), 0 1px 0 #fff inset;
+  }
+  .interrupteur::after {
+    content: ""; position: absolute; left: 18%; top: 18%; width: 64%; height: 64%;
+    border-radius: 8px; background: linear-gradient(170deg, #fbfbf9, #e4e3de);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.12);
+  }
+  .prise {
+    position: absolute; width: calc(80 * var(--mm)); height: calc(80 * var(--mm));
+    left: 1210px; top: 640px; border-radius: 10px; z-index: 2;
+    background: linear-gradient(160deg, #ffffff, #ecebe7);
+    box-shadow: 4px 10px 16px rgba(0, 0, 0, 0.18);
+  }
+  .prise::before {
+    content: ""; position: absolute; left: 50%; top: 50%;
+    width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%;
+    background: radial-gradient(circle, #e6e4de 0 60%, #d4d2cb 62% 100%);
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15) inset;
+  }
+  .cable { position: absolute; top: 0; left: 0; z-index: 1; }
+
+  /* Meuble bas (console / plan de travail) */
+  .meuble {
+    position: absolute; left: 0; right: 0; top: 905px; height: 95px; z-index: 3;
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.03) 0 2px, rgba(0, 0, 0, 0) 2px 9px),
+      linear-gradient(#c79a6b, #a87b4f 18%, #9a6f45);
+    box-shadow: 0 -6px 18px rgba(0, 0, 0, 0.18);
+  }
+  .meuble::before {
+    content: ""; position: absolute; left: 0; right: 0; top: 0; height: 6px;
+    background: linear-gradient(#e0b98d, #c79a6b);
+  }
+
+  /* --- Variantes de scène --- */
+  body.entree { --mur: #3f5a52; --cadre: #1d1f22; --cadre-ombre: rgba(0, 0, 0, 0.45); }
+  body.entree .lumiere {
+    background: radial-gradient(ellipse 900px 700px at 50% 0%, rgba(255, 236, 200, 0.28), rgba(0, 0, 0, 0) 70%),
+                linear-gradient(to bottom, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.25));
+  }
+  body.entree .interrupteur, body.entree .prise { display: none; }
+  body.entree .meuble {
+    left: 430px; right: 430px; top: 860px; height: 140px; border-radius: 4px 4px 0 0;
+    background:
+      repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.05) 0 2px, rgba(0, 0, 0, 0) 2px 11px),
+      linear-gradient(#5b4030, #4a3326);
+  }
+  body.entree .meuble::before { background: linear-gradient(#7a5842, #5b4030); }
+  .plante { display: none; }
+  body.entree .plante {
+    display: block; position: absolute; z-index: 4; left: 1020px; top: 735px;
+    width: 110px; height: 130px;
+  }
+
+  /* Soir : la pièce est sombre, l'écran éclaire le mur autour de lui */
+  body.soir .nuit {
+    z-index: 2; pointer-events: none;
+    background: radial-gradient(ellipse 820px 600px at 50% 39%, rgba(8, 12, 28, 0.55), rgba(5, 7, 14, 0.92) 70%);
+  }
+  body.soir .cadre {
+    z-index: 3;
+    box-shadow: 0 0 160px 20px rgba(100, 140, 255, 0.22), 8px 22px 30px rgba(0, 0, 0, 0.5);
+  }
+  body.soir .cadre::before { /* le cadre n'est éclairé que par l'écran */
+    content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; border-radius: inherit;
+    background: radial-gradient(ellipse at 50% 50%, rgba(20, 28, 55, 0.35), rgba(6, 8, 16, 0.72) 80%);
+  }
+  body.soir .home { opacity: 0.6; }
+  body.soir .meuble { filter: brightness(0.22); }
+  body.soir .ecran { filter: brightness(0.85); }
+
+  body.anniversaire .cadre { top: 140px; transform: scale(1.32); transform-origin: 50% 0; }
+  body.anniversaire .interrupteur, body.anniversaire .prise, body.anniversaire .meuble { display: none; }
+</style>
+</head>
+<body>
+  <div class="mur"></div>
+  <div class="lumiere"></div>
+
+  <svg class="cable" width="1600" height="1000"></svg>
+
+  <div class="interrupteur"></div>
+  <div class="prise"></div>
+
+  <div class="cadre">
+    <div class="ouverture">
+      <div class="ecran"><iframe id="ipad" scrolling="no"></iframe><div class="reflet"></div></div>
+    </div>
+    <div class="home"></div>
+  </div>
+
+  <div class="nuit"></div>
+  <div class="meuble"></div>
+  <svg class="plante" viewBox="0 0 110 130">
+    <path d="M55 70 C30 40 10 45 5 20 C30 25 45 40 55 70 Z" fill="#4f7d4a"/>
+    <path d="M55 70 C70 30 95 30 105 10 C100 40 80 50 55 70 Z" fill="#5d8f55"/>
+    <path d="M55 72 C50 35 58 15 60 0 C70 25 66 50 55 72 Z" fill="#6aa05f"/>
+    <path d="M25 70 H85 L78 130 H32 Z" fill="#c7b9a5"/>
+    <path d="M25 70 H85 L84 78 H26 Z" fill="#b3a590"/>
+  </svg>
+
+<script>
+  var scene = (location.search.match(/scene=([a-z]+)/) || [])[1] || 'cuisine';
+  document.body.className = scene;
+
+  // Données de démonstration (même origine que la page météo)
+  var d = new Date();
+  var annivs = scene === 'anniversaire'
+    ? [{ id: 1, nom: 'Léa', j: d.getDate(), m: d.getMonth() + 1, a: d.getFullYear() - 12 }]
+    : [{ id: 2, nom: 'Léa', j: ((d.getDate() + 3) % 28) || 1, m: d.getMonth() + 1, a: 2014 },
+       { id: 3, nom: 'Paul', j: 2, m: ((d.getMonth() + 1) % 12) + 1, a: 1980 }];
+  try {
+    localStorage.setItem('meteo-annivs', JSON.stringify(annivs));
+    localStorage.setItem('meteo-saints', JSON.stringify('tous'));
+  } catch (e) {}
+  document.getElementById('ipad').src = '../index.html?ville=Nantes&apercu=' + Date.now();
+
+  // Câble blanc : sort de la fente à droite du cadre et descend vers la prise
+  if (scene === 'cuisine' || scene === 'soir') {
+    var c = document.querySelector('.cadre').getBoundingClientRect();
+    var x0 = c.right, y0 = c.top + c.height / 2;
+    var xp = 1210 + 120, yp = 640 + 120;
+    var chemin = 'M' + (x0 - 4) + ' ' + y0 + ' C' + (x0 + 40) + ' ' + y0 + ' ' + (x0 + 40) + ' ' + (y0 + 50) +
+                 ' ' + (x0 + 40) + ' ' + (y0 + 120) + ' L' + (x0 + 40) + ' ' + (yp - 110) +
+                 ' C' + (x0 + 40) + ' ' + (yp - 40) + ' ' + xp + ' ' + (yp - 70) + ' ' + xp + ' ' + yp;
+    document.querySelector('.cable').innerHTML =
+      '<path d="' + chemin + '" fill="none" stroke="rgba(0,0,0,0.18)" stroke-width="9" transform="translate(5,8)"/>' +
+      '<path d="' + chemin + '" fill="none" stroke="#f7f7f5" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="' + chemin + '" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" transform="translate(-2,-1)"/>';
+  }
+</script>
+</body>
+</html>

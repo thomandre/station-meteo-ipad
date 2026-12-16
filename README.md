@@ -11,6 +11,18 @@ Une page web plein écran, pensée pour être lue de loin, qui affiche :
 Les données viennent d'[Open-Meteo](https://open-meteo.com) (gratuit, sans compte ni clé, modèles de Météo-France inclus).
 Le code est volontairement simple (HTML, CSS et JavaScript, sans dépendance) pour tourner sur Safari iOS 12.
 
+## Aperçus au mur
+
+Simulations à l'échelle réelle (cadre imprimé aux cotes du fichier OpenSCAD, interrupteur standard de 80 mm), avec la vraie interface :
+
+| Cuisine, cadre blanc | Entrée, cadre noir |
+|---|---|
+| ![Cuisine](apercus/images/cuisine.png) | ![Entrée](apercus/images/entree.png) |
+| **Le soir** | **Jour d'anniversaire** |
+| ![Le soir](apercus/images/soir.png) | ![Anniversaire](apercus/images/anniversaire.png) |
+
+Pour régénérer les images : `apercus/scene.html?scene=cuisine` (ou `entree`, `soir`, `anniversaire`), servi par le serveur local.
+
 ## Réglages (roue ⚙︎ en haut à droite)
 
 - **Ville** : par exemple « Nantes ». Ce réglage passe avant celui de l'adresse.

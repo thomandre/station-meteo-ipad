@@ -264,7 +264,7 @@
         var jd = dateDuJour(h.time[debut + i].slice(0, 10));
         s += '<line x1="' + x(i) + '" y1="' + hautIcones + '" x2="' + x(i) + '" y2="' + yBasPluie +
              '" stroke="#3b475c" stroke-dasharray="4 4"/>' +
-             '<text x="' + (x(i) + 6) + '" y="' + (hautIcones + 14) + '" fill="#8a97ab" font-size="14">' +
+             '<text x="' + (x(i) + 6) + '" y="' + (yBasPluie - 6) + '" fill="#8a97ab" font-size="14">' +
              JOURS[jd.getDay()] + '</text>';
       }
     }
