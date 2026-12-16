@@ -178,8 +178,12 @@ main {
 .carte .max { color: #ffb86b; }
 .carte .min { color: #7cc4ff; }
 .carte .sep { color: #3b475c; margin: 0 8px; }
-.carte .pluie-resume { font-size: 20px; color: #b9c4d4; margin-top: 6px; }
+.carte .pluie-resume { font-size: 18px; color: #b9c4d4; margin-top: 6px; white-space: nowrap; }
 .carte .pluie-resume.oui { color: #7cc4ff; font-weight: 600; }
+.parapluie { vertical-align: -4px; margin-right: 6px; }
+.parapluie.sec { color: #8fd3a0; }
+.parapluie.risque { color: #9fb3c8; }
+.parapluie.pluie { color: #7cc4ff; }
 .carte .details { font-size: 16px; color: #8a97ab; margin-top: 4px; }
 
 /* --- Graphique 24 h --- */

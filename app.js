@@ -126,6 +126,14 @@
     return '<b>' + nom + '</b> · ' + JOURS[d.getDay()] + ' ' + d.getDate() + ' ' + MOIS[d.getMonth()];
   }
 
+  // Parapluie en SVG (l'emoji 🌂 est violet et ne se recolore pas) ; couleur via CSS
+  function iconeParapluie(classe) {
+    return '<svg class="parapluie ' + classe + '" width="22" height="22" viewBox="0 0 24 24" fill="none" ' +
+      'stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' +
+      '<path d="M12 3a9 9 0 0 1 9 9H3a9 9 0 0 1 9-9z"/><path d="M12 12v7a2 2 0 0 1-4 0"/>' +
+      (classe === 'pluie' ? '<path d="M5 15v2M19 15v2M16 18v2"/>' : '') + '</svg>';
+  }
+
   // Résumé de la pluie pour un jour donné, à partir des prévisions horaires.
   // Pour aujourd'hui, on ne regarde que les heures à venir.
   function resumePluie(donnees, dateStr, depuisIndex) {
@@ -146,12 +154,14 @@
     if (heures.length) {
       var de = heures[0], a = heures[heures.length - 1] + 1;
       var quand = heures.length >= 16 ? 'toute la journée' : 'de ' + de + 'h à ' + a + 'h';
-      var quoi = neige * 2 >= heures.length ? '❄️ Neige probable ' : '☔ Pluie probable ';
+      var quoi = neige * 2 >= heures.length ? '❄️ Neige probable ' : iconeParapluie('pluie') + 'Pluie probable ';
       return { pluie: true, texte: quoi + quand +
                (mm >= 0.1 ? ' · ' + decimal(mm) + ' mm' : '') };
     }
-    if (probaMax >= 20) { return { pluie: false, texte: '🌂 Faible risque d’averse (' + probaMax + ' %)' }; }
-    return { pluie: false, texte: '🌂 Pas de pluie prévue' };
+    if (probaMax >= 20) {
+      return { pluie: false, texte: iconeParapluie('risque') + 'Faible risque d’averse (' + probaMax + ' %)' };
+    }
+    return { pluie: false, texte: iconeParapluie('sec') + 'Pas de pluie prévue' };
   }
 
   function afficherCarte(numCarte, index, donnees) {
