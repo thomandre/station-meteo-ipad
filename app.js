@@ -510,6 +510,36 @@
       '<div class="soleil-disque"></div>';
   }
 
+  // Lens flare : reflets alignés du soleil (coin haut droit) vers le coin opposé, + traînée horizontale
+  function lensFlare() {
+    var W = window.innerWidth, H = window.innerHeight;
+    var sx = W + 20, sy = 20;                  // centre du soleil
+    var cx = W / 2, cy = H / 2;                // centre de l'écran
+    // [position le long de l'axe (0 = soleil, 1 = centre), diamètre, couleur r,g,b, opacité du centre, du bord, forme]
+    var reflets = [
+      [0.20, 80, '255,225,160', 0.10, 0.28, 'rond'],
+      [0.40, 24, '255,200,120', 0.35, 0.45, 'rond'],
+      [0.60, 120, '90,230,200', 0.05, 0.22, 'hexa'],
+      [0.80, 44, '200,140,255', 0.10, 0.30, 'rond'],
+      [1.15, 16, '255,245,215', 0.45, 0.55, 'rond'],
+      [1.38, 170, '110,240,190', 0.00, 0.16, 'anneau'],
+      [1.62, 66, '255,170,110', 0.08, 0.26, 'hexa'],
+      [1.86, 36, '130,190,255', 0.12, 0.32, 'rond']
+    ];
+    var html = '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>';
+    for (var i = 0; i < reflets.length; i++) {
+      var r = reflets[i], t = r[0], d = r[1], c = r[2];
+      var x = sx + (cx - sx) * t - d / 2, y = sy + (cy - sy) * t - d / 2;
+      var fond = r[5] === 'anneau'
+        ? 'radial-gradient(circle, rgba(' + c + ',0) 52%, rgba(' + c + ',' + r[4] + ') 64%, rgba(' + c + ',0) 71%)'
+        : 'radial-gradient(circle, rgba(' + c + ',' + r[3] + ') 0, rgba(' + c + ',' + r[3] + ') 50%, rgba(' + c + ',' + r[4] +
+          ') 66%, rgba(' + c + ',0) 71%)';
+      html += '<i class="flare ' + r[5] + '" style="left:' + x.toFixed(0) + 'px;top:' + y.toFixed(0) + 'px;width:' + d +
+              'px;height:' + d + 'px;background:' + fond + '"></i>';
+    }
+    return html;
+  }
+
   function effetsMeteo(donnees) {
     var force = (location.search.match(/effet=([a-z]+)/) || [])[1];   // ?effet=neige ou ?effet=pluie
     var h = donnees.hourly, i = indexHeureCourante(donnees);
@@ -534,6 +564,13 @@
       document.body.appendChild(calque);
     }
     calque.innerHTML = neige ? flocons() : (pluie ? gouttesSurVitre() : (soleil ? soleilDuCoin() : ''));
+    var reflets = $('reflets');
+    if (!reflets) {
+      reflets = document.createElement('div');
+      reflets.id = 'reflets';
+      document.body.appendChild(reflets);
+    }
+    reflets.innerHTML = soleil ? lensFlare() : '';
   }
 
   var dernieresDonnees = null;

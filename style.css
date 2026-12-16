@@ -333,3 +333,22 @@ body.soleil main, body.soleil #entete { position: relative; z-index: 1; }
   position: absolute; top: -45px; right: -45px; width: 130px; height: 130px; border-radius: 50%;
   background: radial-gradient(circle, #fffdf2 0, #fff6d6 55%, rgba(255, 240, 200, 0) 72%);
 }
+
+/* Lens flare, devant les blocs, en lumière additive et très transparent */
+#reflets {
+  position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 6;
+  mix-blend-mode: screen;
+}
+.flare { position: absolute; display: block; border-radius: 50%; }
+.flare.hexa {
+  border-radius: 0;
+  -webkit-clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+  clip-path: polygon(25% 5%, 75% 5%, 100% 50%, 75% 95%, 25% 95%, 0 50%);
+}
+.flare-trainee {
+  position: absolute; display: block; right: 0; width: 85%; height: 6px;
+  background: linear-gradient(90deg, rgba(180, 210, 255, 0), rgba(200, 225, 255, 0.35) 45%,
+              rgba(255, 245, 225, 0.85) 92%, rgba(255, 252, 240, 1));
+  -webkit-filter: blur(2px); filter: blur(2px);
+}
+.flare.hexa { -webkit-filter: blur(0.5px); filter: blur(0.5px); }
