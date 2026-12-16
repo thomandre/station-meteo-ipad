@@ -247,7 +247,7 @@ h2 .legende .barre {
 /* --- Décors météo fixes (aucune animation) --- */
 #decor { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
 
-/* Neige : congère au bas des blocs, couche posée sur le dessus avec des glaçons, flocons, givre */
+/* Neige : congère au bas des blocs, couche posée sur le dessus, flocons, givre */
 body.neige .carte, body.neige #bloc-horaire, body.neige #semaine { overflow: visible; }
 .congere, .chapeau { position: absolute; pointer-events: none; }
 .congere {
@@ -257,13 +257,6 @@ body.neige .carte, body.neige #bloc-horaire, body.neige #semaine { overflow: vis
 .chapeau {
   top: -14px; left: -5px; width: calc(100% + 10px); height: 24px; z-index: 2;
   -webkit-filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35)); filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.35));
-}
-.glacon {
-  position: absolute; top: 8px; display: block; z-index: 1;
-  background: linear-gradient(90deg, rgba(170, 200, 240, 0.55), rgba(250, 253, 255, 0.95) 45%, rgba(190, 215, 250, 0.5)),
-              linear-gradient(rgba(255, 255, 255, 0.9), rgba(190, 215, 250, 0.1));
-  background-blend-mode: multiply;
-  -webkit-clip-path: polygon(0 0, 100% 0, 50% 100%); clip-path: polygon(0 0, 100% 0, 50% 100%);
 }
 body.neige .carte { padding-top: 24px; padding-bottom: 30px; }
 body.neige #semaine { padding-top: 20px; padding-bottom: 28px; }

@@ -470,16 +470,6 @@
       '</svg>';
   }
 
-  // Petites stalactites de glace sous la couche du dessus
-  function stalactites() {
-    var html = '', n = Math.floor(hasard(4, 8));
-    for (var i = 0; i < n; i++) {
-      html += '<i class="glacon" style="left:' + hasard(4, 96).toFixed(1) + '%;width:' + hasard(5, 9).toFixed(1) +
-              'px;height:' + hasard(10, 26).toFixed(0) + 'px"></i>';
-    }
-    return html;
-  }
-
   // Flocon à six branches
   function flocon(taille) {
     var branche = '<path d="M12 12V2M12 5l-2.2-2.2M12 5l2.2-2.2M12 8.5l-3-3M12 8.5l3-3"/>', g = '';
@@ -528,9 +518,9 @@
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
-      var anciens = blocs[k].querySelectorAll('.congere, .chapeau, .glacon');
+      var anciens = blocs[k].querySelectorAll('.congere, .chapeau');
       for (var m = 0; m < anciens.length; m++) { blocs[k].removeChild(anciens[m]); }
-      if (neige) { blocs[k].insertAdjacentHTML('beforeend', stalactites() + chapeauNeige() + congere()); }
+      if (neige) { blocs[k].insertAdjacentHTML('beforeend', chapeauNeige() + congere()); }
     }
     var calque = $('decor');
     if (!calque) {
