@@ -24,10 +24,8 @@ On peut aussi choisir le lieu dans l'adresse : `?ville=Nantes` ou `?lat=47.218&l
 
 ## Mettre la page en ligne
 
-**Option 1, GitHub Pages (recommandé, gratuit, rien ne tourne à la maison)**
-1. Créer un dépôt GitHub et y mettre `index.html`, `style.css` et `app.js`.
-2. Dans *Settings → Pages*, choisir la branche `main`.
-3. L'adresse obtenue ressemble à `https://<compte>.github.io/<depot>/?ville=Nantes`.
+**En service** : https://thomandre.github.io/station-meteo-ipad/ (GitHub Pages, branche `main`).
+Chaque `git push` met le site à jour en une minute environ.
 
 **Option 2, un ordinateur ou un Raspberry Pi de la maison**
 `python3 -m http.server 8000` dans ce dossier, puis ouvrir `http://<ip-de-la-machine>:8000/?ville=Nantes` sur l'iPad.
