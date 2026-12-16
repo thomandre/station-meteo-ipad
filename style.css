@@ -214,12 +214,10 @@ h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 0 2px 6px; }
 .jour + .jour { border-left: 1px solid #222d42; }
 .jour .nom { font-size: 17px; color: #b9c4d4; }
 .jour .ico { font-size: 34px; margin: 2px 0; }
-.jour .temps-jour { white-space: nowrap; }
-.jour .tmax { font-size: 26px; color: #ffb86b; }
-.jour .tmin { font-size: 19px; color: #7cc4ff; margin-left: 8px; opacity: 0.9; }
-.jour .gouttes { height: 18px; margin-top: 4px; color: #4f9df0; }
-.jour .gouttes .goutte { margin: 0 1px; }
-.jour .gouttes .possible { color: #8a97ab; }
+.jour .tmax { font-size: 24px; color: #ffb86b; }
+.jour .tmin { font-size: 20px; color: #7cc4ff; }
+.jour .pluie { font-size: 15px; color: #8a97ab; margin-top: 2px; }
+.jour .pluie.oui { color: #7cc4ff; font-weight: 600; }
 .jour .vent-jour { font-size: 14px; font-weight: 600; margin-top: 2px; }
 .jour .vent-jour .vent { width: 15px; height: 15px; margin-right: 2px; color: inherit; }
 .vent-jour .venteux { color: #ffd36b; }

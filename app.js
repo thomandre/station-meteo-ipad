@@ -216,25 +216,6 @@
     return '<span class="' + classe + '">' + iconeVent() + vent + ' km/h</span>';
   }
 
-  // Pluie en gouttes plutôt qu'en chiffres :
-  //   rien = peu probable ; goutte en contour = possible ; 1 à 3 gouttes pleines selon la quantité
-  function goutte(pleine) {
-    return '<svg class="goutte" width="14" height="16" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2" ' +
-      'fill="' + (pleine ? 'currentColor' : 'none') + '"><path d="M12 2.5c3.2 4.3 6.5 8 6.5 11.7a6.5 6.5 0 0 1-13 0' +
-      'C5.5 10.5 8.8 6.8 12 2.5z"/></svg>';
-  }
-  function gouttesDuJour(proba, mm) {
-    mm = mm || 0;
-    if (proba >= 50 || mm >= 1) {
-      var n = mm >= 10 ? 3 : (mm >= 2 ? 2 : 1);
-      var html = '';
-      for (var i = 0; i < n; i++) { html += goutte(true); }
-      return html;
-    }
-    if (proba >= 30) { return '<span class="possible">' + goutte(false) + '</span>'; }
-    return '&nbsp;';
-  }
-
   // Les 7 jours qui suivent les deux cartes (à partir d'après-demain)
   function afficherSemaine(j, debut) {
     var html = '';
@@ -245,9 +226,9 @@
       html += '<div class="jour">' +
         '<div class="nom">' + nom + '</div>' +
         '<div class="ico">' + decrire(j.weather_code[k], 1).i + '</div>' +
-        '<div class="temps-jour"><span class="tmax">' + arrondi(j.temperature_2m_max[k]) + '</span>' +
-          '<span class="tmin">' + arrondi(j.temperature_2m_min[k]) + '</span></div>' +
-        '<div class="gouttes">' + gouttesDuJour(proba, j.precipitation_sum[k]) + '</div>' +
+        '<div class="tmax">' + arrondi(j.temperature_2m_max[k]) + '</div>' +
+        '<div class="tmin">' + arrondi(j.temperature_2m_min[k]) + '</div>' +
+        '<div class="pluie' + (proba >= 50 ? ' oui' : '') + '">💧 ' + proba + ' %</div>' +
         '<div class="vent-jour">' + ventDuJour(j, k) + '</div>' +
       '</div>';
     }
