@@ -2,7 +2,7 @@
 Rendus 3D réalistes de l'écran météo au mur (Blender 4.x, Cycles).
 
   /Applications/Blender.app/Contents/MacOS/Blender -b -P apercus/3d/rendu.py -- jour
-  (plans : jour, detail, soir, entree)
+  (plans : jour, detail, soir, entree, neige, pluie)
 
 Toutes les cotes sont en mètres et reprennent cadre/cadre-ipad-mini-2.scad.
 """
@@ -38,6 +38,9 @@ VARIANTES = {
     "detail": dict(mur=BLANC_CASSE, cadre=(0.86, 0.85, 0.82), ecran="normal", soleil=True, nuit=False),
     "soir":   dict(mur=BLANC_CASSE, cadre=(0.86, 0.85, 0.82), ecran="normal", soleil=False, nuit=True),
     "entree": dict(mur=(0.10, 0.17, 0.14), cadre=(0.025, 0.025, 0.027), ecran="anniversaire", soleil=True, nuit=False),
+    # jours gris : lumière de ciel couvert, pas de soleil
+    "neige":  dict(mur=BLANC_CASSE, cadre=(0.86, 0.85, 0.82), ecran="neige", soleil=False, nuit=False),
+    "pluie":  dict(mur=(0.10, 0.17, 0.14), cadre=(0.025, 0.025, 0.027), ecran="pluie", soleil=False, nuit=False),
 }
 V = VARIANTES[PLAN]
 
@@ -476,6 +479,21 @@ if V["soleil"]:
     ob.location = (-0.8, -3.0, 1.8)
     ob.rotation_euler = (Vector((0, 0, CENTRE_Z)) - ob.location).to_track_quat("-Z", "Y").to_euler()
 
+if not V["soleil"] and not V["nuit"]:
+    # ciel couvert : grande fenêtre diffuse à gauche, lumière froide
+    fond.inputs["Color"].default_value = (0.70, 0.76, 0.86, 1)
+    fond.inputs["Strength"].default_value = 0.30
+    fenetre = bpy.data.lights.new("fenêtre", "AREA")
+    fenetre.shape = "RECTANGLE"
+    fenetre.size, fenetre.size_y = 1.4, 1.8
+    fenetre.energy = 85
+    fenetre.color = (0.86, 0.91, 1.0)
+    ob = bpy.data.objects.new("fenêtre", fenetre)
+    scene.collection.objects.link(ob)
+    ob.location = (-1.6, -1.2, 1.7)
+    ob.rotation_euler = (Vector((0, 0, CENTRE_Z)) - ob.location).to_track_quat("-Z", "Y").to_euler()
+    invisible_camera(ob)
+
 if V["nuit"]:
     # lampe à poser hors champ, lumière chaude 2700 K
     lampe = bpy.data.lights.new("lampe", "POINT")
@@ -503,6 +521,8 @@ PLANS = {
     "detail": ((0.36, -0.30, 1.53), (0.085, -0.006, CENTRE_Z - 0.005), 85, 2.2, (cx - 0.02, -0.012, CENTRE_Z)),
     "soir":   ((0.28, -1.30, 1.38), (0.04, 0, 1.30), 45, 2.8, (0.0, 0, CENTRE_Z)),
     "entree": ((-0.12, -1.25, 1.36), (0.0, 0, 1.30), 40, 3.2, (0.0, 0, CENTRE_Z)),
+    "neige":  ((-0.34, -0.80, 1.40), (0.03, 0, 1.38), 50, 2.8, (0.0, 0, CENTRE_Z)),
+    "pluie":  ((0.22, -0.78, 1.42), (0.0, 0, 1.40), 50, 2.8, (0.0, 0, CENTRE_Z)),
 }
 pos, vise, focale, ouverture, net = PLANS[PLAN]
 cam_data = bpy.data.cameras.new("caméra")
@@ -538,7 +558,8 @@ try:
     scene.view_settings.look = "AgX - Medium High Contrast"
 except TypeError:
     pass
-scene.view_settings.exposure = {"jour": 0.0, "detail": 0.1, "soir": 0.6, "entree": 0.3}[PLAN]
+scene.view_settings.exposure = {"jour": 0.0, "detail": 0.1, "soir": 0.6, "entree": 0.3,
+                                "neige": -0.2, "pluie": 0.2}[PLAN]
 scene.render.filepath = SORTIE
 scene.render.image_settings.file_format = "PNG"
 bpy.ops.render.render(write_still=True)

@@ -394,6 +394,104 @@
     }
   }, 1000);
 
+  // ---------- Décors fixes selon le temps qu'il fait (pas d'animation : l'iPad reste au frais) ----------
+
+  function hasard(min, max) { return min + Math.random() * (max - min); }
+
+  // Bord irrégulier (fait de bosses arrondies) pour la neige, dans un repère 200 x 24
+  function bordNeige(yMin, yMax, bas) {
+    var d = 'M0 ' + bas + ' L0 ' + hasard(yMin, yMax).toFixed(1), x = 0;
+    while (x < 200) {
+      var pasX = hasard(10, 26), haut = hasard(yMin, yMax);
+      d += ' Q' + (x + pasX / 2).toFixed(1) + ' ' + (haut - hasard(2, 6)).toFixed(1) + ' ' +
+           Math.min(200, x + pasX).toFixed(1) + ' ' + haut.toFixed(1);
+      x += pasX;
+    }
+    return d + ' L200 ' + bas + ' Z';
+  }
+
+  var numeroSvg = 0;
+  // Tas de neige au bas d'un bloc : trois couches en dégradé + quelques paillettes
+  function congere() {
+    var id = 'nv' + (numeroSvg++);
+    var paillettes = '';
+    for (var i = 0; i < 10; i++) {
+      paillettes += '<circle cx="' + hasard(4, 196).toFixed(1) + '" cy="' + hasard(15, 22).toFixed(1) +
+                    '" r="0.5" fill="#fff" opacity="' + hasard(0.5, 1).toFixed(2) + '"/>';
+    }
+    return '<svg class="congere" viewBox="0 0 200 24" preserveAspectRatio="none">' +
+      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
+      '<stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#d6e3f5"/></linearGradient></defs>' +
+      '<path d="' + bordNeige(1, 8, 24) + '" fill="#7f95b3" opacity="0.55"/>' +
+      '<path d="' + bordNeige(5, 12, 24) + '" fill="#c3d3ea"/>' +
+      '<path d="' + bordNeige(9, 16, 24) + '" fill="url(#' + id + ')"/>' + paillettes + '</svg>';
+  }
+
+  // Fine couche de neige posée sur le haut d'un bloc
+  function chapeauNeige() {
+    var d = 'M0 0 L200 0 L200 ' + hasard(3, 6).toFixed(1), x = 200;
+    while (x > 0) {
+      var pasX = hasard(8, 22), y = hasard(2, 8);
+      d += ' Q' + (x - pasX / 2).toFixed(1) + ' ' + (y + hasard(1, 4)).toFixed(1) + ' ' +
+           Math.max(0, x - pasX).toFixed(1) + ' ' + y.toFixed(1);
+      x -= pasX;
+    }
+    return '<svg class="chapeau" viewBox="0 0 200 10" preserveAspectRatio="none">' +
+      '<path d="' + d + ' Z" fill="#f4f8ff"/></svg>';
+  }
+
+  // Quelques flocons immobiles, devant et autour des blocs
+  function flocons() {
+    var html = '';
+    for (var i = 0; i < 46; i++) {
+      var t = hasard(2, 6);
+      html += '<i class="flocon" style="left:' + hasard(0, 100).toFixed(1) + '%;top:' + hasard(0, 100).toFixed(1) +
+              '%;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px;opacity:' + hasard(0.25, 0.8).toFixed(2) +
+              (t > 4.5 ? ';-webkit-filter:blur(1px);filter:blur(1px)' : '') + '"></i>';
+    }
+    return html;
+  }
+
+  // Gouttes d'eau posées sur la vitre : elles grossissent et éclaircissent ce qu'il y a dessous
+  function gouttesSurVitre() {
+    var html = '';
+    for (var i = 0; i < 40; i++) {
+      var t = Math.random() < 0.65 ? hasard(5, 10) : hasard(12, 24);   // beaucoup de petites, quelques grosses
+      var x = hasard(0, 100), y = hasard(4, 100);
+      if (t > 14 && Math.random() < 0.6) {   // traînée de ruissellement au-dessus des grosses gouttes
+        html += '<b class="trainee" style="left:calc(' + x.toFixed(1) + '% + ' + (t / 2 - 1.5).toFixed(1) + 'px);top:calc(' +
+                y.toFixed(1) + '% - ' + (t * hasard(2, 5)).toFixed(0) + 'px);height:' + (t * hasard(2, 5)).toFixed(0) + 'px"></b>';
+      }
+      html += '<i class="goutte" style="left:' + x.toFixed(1) + '%;top:' + y.toFixed(1) + '%;width:' + t.toFixed(1) +
+              'px;height:' + (t * hasard(1.05, 1.25)).toFixed(1) + 'px"></i>';
+    }
+    return html;
+  }
+
+  function effetsMeteo(donnees) {
+    var force = (location.search.match(/effet=([a-z]+)/) || [])[1];   // ?effet=neige ou ?effet=pluie
+    var h = donnees.hourly, i = indexHeureCourante(donnees);
+    var c = h.weather_code[i];
+    var neige = force ? force === 'neige' : ((c >= 71 && c <= 77) || c === 85 || c === 86);
+    var pluie = force ? force === 'pluie' :
+      (!neige && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
+    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : '');
+
+    var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
+    for (var k = 0; k < blocs.length; k++) {
+      var anciens = blocs[k].querySelectorAll('.congere, .chapeau');
+      for (var m = 0; m < anciens.length; m++) { blocs[k].removeChild(anciens[m]); }
+      if (neige) { blocs[k].insertAdjacentHTML('beforeend', chapeauNeige() + congere()); }
+    }
+    var calque = $('decor');
+    if (!calque) {
+      calque = document.createElement('div');
+      calque.id = 'decor';
+      document.body.appendChild(calque);
+    }
+    calque.innerHTML = neige ? flocons() : (pluie ? gouttesSurVitre() : '');
+  }
+
   var dernieresDonnees = null;
   var dernierLieu = null;
 
@@ -408,6 +506,7 @@
     afficherCarte(0, Math.min(k, donnees.daily.time.length - 1), donnees);
     afficherCarte(1, Math.min(k + 1, donnees.daily.time.length - 1), donnees);
     afficherSemaine(donnees.daily, k + 2);
+    effetsMeteo(donnees);
     afficherGraphique(donnees); // en dernier : sa taille dépend du reste de la page
   }
 

@@ -24,6 +24,16 @@ Rendus photoréalistes (Blender / Cycles), avec le cadre modélisé aux cotes ex
 Pour les refaire : `Blender -b -P apercus/3d/rendu.py -- jour` (ou `detail`, `soir`, `entree`).
 Les textures d'écran `apercus/3d/ecran-*.png` sont des captures de la page via `apercus/demo.html`.
 
+## Décors neige et pluie
+
+Quand il neige ou qu'il pleut à l'heure en cours, l'écran prend un décor **fixe** (aucune animation, pour ménager le vieil iPad) :
+
+| Il neige | Il pleut |
+|---|---|
+| ![Neige](apercus/images/ecran-neige.png) | ![Pluie](apercus/images/ecran-pluie.png) |
+
+Pour les voir sans attendre la météo : ajouter `&effet=neige` ou `&effet=pluie` à l'adresse.
+
 ## Aperçus au mur (simulation 2D)
 
 Simulations à l'échelle réelle (cadre imprimé aux cotes du fichier OpenSCAD, interrupteur standard de 80 mm), avec la vraie interface :
