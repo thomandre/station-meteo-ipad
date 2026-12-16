@@ -48,6 +48,8 @@ La lune de la nuit étoilée suit la vraie phase du jour ; pour en voir une autr
 
 ![Phases de la lune](apercus/images/phases-lune.png)
 
+Pour **simuler une autre heure** : `&heure=21` (ou `&heure=7:30`) affiche l'écran d'aujourd'hui à cette heure-là, `&plus=30` avance de 30 heures (jusqu'à ~8 jours). Tout suit (cartes, graphique, jour/nuit, décors, lune, saint, anniversaires) et un badge « ⏩ Simulation » s'affiche.
+
 Pour voir un décor sans attendre la météo, ajouter à l'adresse `&effet=` suivi de `neige`, `pluie`, `soleil`, `verglas`, `orage`, `brouillard`, `nuit`, `dore`, `arc` ou `vent`.
 
 ## Aperçus au mur (simulation 2D)

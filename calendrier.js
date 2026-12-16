@@ -47,7 +47,7 @@
   }
 
   function prochains() {
-    var maintenant = new Date();
+    var maintenant = new Date(window.instantMeteo ? window.instantMeteo() : Date.now());
     var aujourdHui = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate());
     var liste = annivs().map(function (p) {
       var d = dateAnniv(p, aujourdHui.getFullYear());
@@ -80,7 +80,7 @@
   }
 
   function saintDuJour() {
-    var d = new Date();
+    var d = new Date(window.instantMeteo ? window.instantMeteo() : Date.now());
     return (typeof SAINTS !== 'undefined') ? SAINTS[d.getMonth()][d.getDate() - 1] : '';
   }
 

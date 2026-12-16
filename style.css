@@ -503,3 +503,10 @@ body.leger #decor-anim .trace-goutte { -webkit-backdrop-filter: none; backdrop-f
 .ciel-anim .etoile-filante { width: 160px; height: 2px; margin-left: -160px; -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%;
   border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(220, 230, 255, 0.5) 70%, #fff);
   box-shadow: 0 0 6px rgba(220, 230, 255, 0.6); }
+
+/* Badge affiché quand l'heure est simulée (&heure= / &plus=) */
+#simulation {
+  position: fixed; left: 50%; bottom: 6px; z-index: 20; -webkit-transform: translateX(-50%); transform: translateX(-50%);
+  background: rgba(255, 207, 107, 0.92); color: #1a1206; font-size: 13px; font-weight: 600;
+  padding: 3px 12px; border-radius: 10px; pointer-events: none;
+}

@@ -23,6 +23,21 @@
   var MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet',
               'août', 'septembre', 'octobre', 'novembre', 'décembre'];
 
+  // ---------- Horloge (simulable pour les essais) ----------
+  // &heure=21 ou &heure=7:30 : aujourd'hui à cette heure-là ; &plus=30 : avance de 30 heures
+  var DECALAGE_MS = (function () {
+    var q = location.search, m;
+    if ((m = /[?&]plus=(-?[\d.]+)/.exec(q))) { return parseFloat(m[1]) * 3600000; }
+    if ((m = /[?&]heure=(\d{1,2})(?::|h)?(\d{2})?/.exec(q))) {
+      var cible = new Date();
+      cible.setHours(+m[1], m[2] ? +m[2] : 0, 0, 0);
+      return cible.getTime() - Date.now();
+    }
+    return 0;
+  })();
+  function instant() { return Date.now() + DECALAGE_MS; }
+  window.instantMeteo = instant;   // utilisé aussi par calendrier.js (saint, anniversaires)
+
   // ---------- Petits utilitaires ----------
 
   function $(id) { return document.getElementById(id); }
@@ -272,7 +287,7 @@
 
   // Index de l'heure en cours dans les données horaires (heure locale du lieu)
   function indexHeureCourante(donnees) {
-    var local = new Date(Date.now() + donnees.utc_offset_seconds * 1000);
+    var local = new Date(instant() + donnees.utc_offset_seconds * 1000);
     var cle = local.toISOString().slice(0, 13); // "2026-12-16T14"
     var t = donnees.hourly.time;
     for (var i = 0; i < t.length; i++) {
@@ -583,7 +598,7 @@
     var essai = /[?&]lune=([\d.]+)/.exec(location.search);
     if (essai) { var v = parseFloat(essai[1]); return v > 1 ? (v % 29.530588853) / 29.530588853 : v; }
     var ref = Date.UTC(2000, 0, 6, 18, 14), synodique = 29.530588853 * 86400000;
-    var p = ((Date.now() - ref) % synodique) / synodique;
+    var p = ((instant() - ref) % synodique) / synodique;
     return p < 0 ? p + 1 : p;
   }
   function lune(cx, cy, r) {
@@ -1131,7 +1146,7 @@
     var h = donnees.hourly, d = donnees.daily, i = indexHeureCourante(donnees);
     var c = h.weather_code[i], jour = h.is_day[i] === 1;
 
-    var maintenant = new Date(Date.now() + donnees.utc_offset_seconds * 1000).toISOString().slice(0, 16);
+    var maintenant = new Date(instant() + donnees.utc_offset_seconds * 1000).toISOString().slice(0, 16);
     var aujourdHui = maintenant.slice(0, 10), kj = d.time.indexOf(aujourdHui), doree = false;
     if (kj >= 0 && d.sunrise && d.sunset) {
       var apresLever = minutesEntre(d.sunrise[kj], maintenant), avantCoucher = minutesEntre(maintenant, d.sunset[kj]);
@@ -1185,7 +1200,7 @@
     dernierLieu = lieu;
     $('lieu').textContent = lieu.nom || 'Météo';
     // Si les données sont anciennes (iPad resté hors ligne), on se recale sur la date du jour
-    var aujourdHui = new Date(Date.now() + donnees.utc_offset_seconds * 1000).toISOString().slice(0, 10);
+    var aujourdHui = new Date(instant() + donnees.utc_offset_seconds * 1000).toISOString().slice(0, 10);
     var k = donnees.daily.time.indexOf(aujourdHui);
     if (k < 0) { k = 0; }
     afficherCarte(0, Math.min(k, donnees.daily.time.length - 1), donnees);
@@ -1227,6 +1242,15 @@
         etat('Hors ligne' + quand + ' (' + err.message + ')', true);
         programmer(REESSAYER_MS);
       });
+  }
+
+  // Badge « simulation » quand l'heure est avancée pour les essais
+  if (DECALAGE_MS) {
+    var dSim = new Date(instant());
+    var badge = document.createElement('div');
+    badge.id = 'simulation';
+    badge.textContent = '⏩ Simulation : ' + JOURS[dSim.getDay()] + ' ' + dSim.getDate() + ' ' + MOIS[dSim.getMonth()] + ', ' + heureMinute(dSim);
+    document.body.appendChild(badge);
   }
 
   // Afficher tout de suite le cache (écran jamais vide), puis actualiser
