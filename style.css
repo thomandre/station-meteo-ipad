@@ -498,6 +498,8 @@ body.leger #decor-anim .trace-goutte { -webkit-backdrop-filter: none; backdrop-f
 @-webkit-keyframes eclatEclair { 0% { opacity: 0.3; } 4% { opacity: 1; } 10% { opacity: 0.4; } 16% { opacity: 1; } 100% { opacity: 1; } }
 @keyframes eclatEclair { 0% { opacity: 0.3; } 4% { opacity: 1; } 10% { opacity: 0.4; } 16% { opacity: 1; } 100% { opacity: 1; } }
 /* étoile filante */
-#decor-anim .etoile-filante { width: 160px; height: 2px; margin-left: -160px; -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%;
+.ciel-anim { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
+.ciel-anim i { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+.ciel-anim .etoile-filante { width: 160px; height: 2px; margin-left: -160px; -webkit-transform-origin: 100% 50%; transform-origin: 100% 50%;
   border-radius: 2px; background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(220, 230, 255, 0.5) 70%, #fff);
   box-shadow: 0 0 6px rgba(220, 230, 255, 0.6); }

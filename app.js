@@ -1071,7 +1071,15 @@
     var css = keyframes('filante' + n, [[0, 'translate3d(' + x0.toFixed(0) + 'px,' + y0.toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(0.3)', 0],
       [20, 'translate3d(' + (x0 + dx * 0.2).toFixed(0) + 'px,' + (y0 + dy * 0.2).toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(1)', 1],
       [100, 'translate3d(' + (x0 + dx).toFixed(0) + 'px,' + (y0 + dy).toFixed(0) + 'px,0) rotate(' + angle.toFixed(0) + 'deg) scaleX(0.6)', 0]]);
-    jouer(css, '<i class="etoile-filante" style="' + anim('filante' + n, d, 0, 'ease-in') + '"></i>', d);
+    // dans le ciel, derrière les blocs (calque du décor)
+    var ciel = $('decor');
+    if (!ciel) { return; }
+    var el = document.createElement('div');
+    el.className = 'ciel-anim';
+    el.innerHTML = '<style>' + css + '</style><i class="etoile-filante" style="' + anim('filante' + n, d, 0, 'ease-in') + '"></i>';
+    ciel.appendChild(el);
+    verdictFluidite();
+    setTimeout(function () { if (el.parentNode) { el.parentNode.removeChild(el); } }, (d + 0.5) * 1000);
   }
 
   // Planification : une animation selon le décor, de temps en temps (le vent a la priorité)
