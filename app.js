@@ -549,7 +549,9 @@
       [1.62, 66, '255,170,110', 0.08, 0.26, 'hexa'],
       [1.86, 36, '130,190,255', 0.12, 0.32, 'rond']
     ];
-    var html = '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>' + aigrettes(sx, sy);
+    // voile : lumière diffuse et chaude qui délave l'image autour du soleil (baisse de contraste)
+    var html = '<i class="flare-voile" style="left:' + (sx - 900) + 'px;top:' + (sy - 900) + 'px"></i>' +
+               '<i class="flare-trainee" style="top:' + (sy - 3) + 'px"></i>' + aigrettes(sx, sy);
     for (var i = 0; i < reflets.length; i++) {
       var r = reflets[i], t = r[0], d = r[1], c = r[2];
       var x = sx + (cx - sx) * t - d / 2, y = sy + (cy - sy) * t - d / 2;
