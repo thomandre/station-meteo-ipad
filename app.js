@@ -579,6 +579,9 @@
 
   // ----- Nuit étoilée : étoiles + lune dans sa phase réelle -----
   function phaseLune() {   // 0 = nouvelle lune, 0.5 = pleine lune
+    // essai : &lune=0.25 (fraction du cycle) ou &lune=7 (âge en jours)
+    var essai = /[?&]lune=([\d.]+)/.exec(location.search);
+    if (essai) { var v = parseFloat(essai[1]); return v > 1 ? (v % 29.530588853) / 29.530588853 : v; }
     var ref = Date.UTC(2000, 0, 6, 18, 14), synodique = 29.530588853 * 86400000;
     var p = ((Date.now() - ref) % synodique) / synodique;
     return p < 0 ? p + 1 : p;

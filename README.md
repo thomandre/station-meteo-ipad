@@ -44,6 +44,10 @@ Par grand vent, une **bourrasque animée** (feuilles qui traversent l'écran en 
 
 **Mode allégé automatique** : pendant la première bourrasque, la page mesure sa fluidité. Si l'iPad décroche (moins de ~40 images/s ou des à-coups), elle passe d'elle-même en version allégée : bourrasques à 3 feuilles sans flou ni ombre, gouttes de pluie sans effet loupe, blocs sans verre dépoli. Le réglage ⚙︎ « Effets : Auto / Complets / Allégés » permet de forcer un mode ou de relancer la mesure (Auto).
 
+La lune de la nuit étoilée suit la vraie phase du jour ; pour en voir une autre : `&effet=nuit&lune=0.5` (fraction du cycle : 0 nouvelle lune, 0.25 premier quartier, 0.5 pleine lune, 0.75 dernier quartier) ou `&lune=10` (âge en jours).
+
+![Phases de la lune](apercus/images/phases-lune.png)
+
 Pour voir un décor sans attendre la météo, ajouter à l'adresse `&effet=` suivi de `neige`, `pluie`, `soleil`, `verglas`, `orage`, `brouillard`, `nuit`, `dore`, `arc` ou `vent`.
 
 ## Aperçus au mur (simulation 2D)
