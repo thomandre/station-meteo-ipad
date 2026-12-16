@@ -427,29 +427,6 @@
 
   var numeroSvg = 0;
 
-  // Congère au bas d'un bloc (repère 200 x 40, posée sur le bas)
-  function congere() {
-    var id = 'nv' + (numeroSvg++);
-    var prof = profilNeige(7, 16, 4, 7);
-    var crete = prof.map(function (p) { return [p[0], 40 - p[1]]; });
-    var ombre = prof.map(function (p) { return [p[0], 40 - p[1] - 2.5]; });
-    var corps = cheminLisse(crete) + ' L200 40 L0 40 Z';
-    var paillettes = '';
-    for (var i = 0; i < 16; i++) {
-      var k = Math.floor(hasard(1, crete.length - 1));
-      paillettes += '<circle cx="' + crete[k][0].toFixed(1) + '" cy="' + (crete[k][1] + hasard(1, 6)).toFixed(1) +
-                    '" r="' + hasard(0.35, 0.7).toFixed(2) + '" fill="#fff" opacity="' + hasard(0.6, 1).toFixed(2) + '"/>';
-    }
-    return '<svg class="congere" viewBox="0 0 200 40" preserveAspectRatio="none">' +
-      '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0" stop-color="#ffffff"/><stop offset="0.45" stop-color="#eef4fc"/>' +
-      '<stop offset="1" stop-color="#b8cbe6"/></linearGradient></defs>' +
-      '<path d="' + cheminLisse(ombre) + ' L200 40 L0 40 Z" fill="#5d7598" opacity="0.45"/>' +
-      '<path d="' + corps + '" fill="url(#' + id + ')"/>' +
-      '<path d="' + cheminLisse(crete) + '" fill="none" stroke="#ffffff" stroke-width="1.5" ' +
-        'vector-effect="non-scaling-stroke" opacity="0.9"/>' + paillettes + '</svg>';
-  }
-
   // Couche de neige posée sur le dessus d'un bloc (repère 200 x 24, le bord du bloc est à y = 14).
   // Bosses irrégulières, bouts arrondis qui retombent sur les côtés.
   function chapeauNeige() {
@@ -514,15 +491,13 @@
     var neige = force ? force === 'neige' : ((c >= 71 && c <= 77) || c === 85 || c === 86);
     var pluie = force ? force === 'pluie' :
       (!neige && ((c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95 || (h.precipitation[i] || 0) >= 0.3));
-    // neige posée sur le haut des blocs (par défaut) ou au pied (?neige=bas)
-    var ouNeige = (location.search.match(/neige=(haut|bas)/) || [])[1] || 'haut';
-    document.body.className = neige ? 'neige neige-' + ouNeige : (pluie ? 'pluie' : '');
+    document.body.className = neige ? 'neige' : (pluie ? 'pluie' : '');
 
     var blocs = document.querySelectorAll('.carte, #bloc-horaire, #semaine');
     for (var k = 0; k < blocs.length; k++) {
-      var anciens = blocs[k].querySelectorAll('.congere, .chapeau');
+      var anciens = blocs[k].querySelectorAll('.chapeau');
       for (var m = 0; m < anciens.length; m++) { blocs[k].removeChild(anciens[m]); }
-      if (neige) { blocs[k].insertAdjacentHTML('beforeend', ouNeige === 'bas' ? congere() : chapeauNeige()); }
+      if (neige) { blocs[k].insertAdjacentHTML('beforeend', chapeauNeige()); }   // neige posée sur le dessus
     }
     var calque = $('decor');
     if (!calque) {
