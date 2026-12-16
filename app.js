@@ -594,12 +594,12 @@
     ];
     var graine = 42;
     function alea() { graine = (graine * 16807) % 2147483647; return (graine - 1) / 2147483646; }
-    while (liste.length < 52) {
+    while (liste.length < 42) {
       var x = alea() * 2 - 1, y = alea() * 2 - 1;
       if (x * x + y * y > 0.88) { continue; }
       var dansMer = (y < 0.25 && x < 0.45 && x > -0.75 && alea() < 0.75);   // moins de cratères dans les mers
       if (dansMer) { continue; }
-      liste.push([x, y, 0.02 + Math.pow(alea(), 2.5) * 0.05]);
+      liste.push([x, y, 0.018 + Math.pow(alea(), 2.5) * 0.04]);
     }
     return liste;
   })();
@@ -664,11 +664,11 @@
       var eclaire = croissante ? cxr > xt : cxr < xt;
       if (!eclaire) { continue; }
       var proximite = Math.max(0, 1 - Math.abs(cxr - xt) / 0.75);
-      var rx = cr[2] * r * Math.max(0.35, Math.sqrt(Math.max(0, 1 - cxr * cxr - cyr * cyr * 0.3)));
-      relief += '<ellipse cx="' + X(cxr) + '" cy="' + Y(cyr) + '" rx="' + rx.toFixed(2) + '" ry="' + (cr[2] * r).toFixed(2) +
-                '" fill="url(#' + (croissante ? 'cratere-d' : 'cratere-g') + ')" opacity="' + (0.15 + 0.85 * proximite).toFixed(2) + '"/>';
+      var rx = 0.8 * cr[2] * r * Math.max(0.35, Math.sqrt(Math.max(0, 1 - cxr * cxr - cyr * cyr * 0.3)));
+      relief += '<ellipse cx="' + X(cxr) + '" cy="' + Y(cyr) + '" rx="' + rx.toFixed(2) + '" ry="' + (0.8 * cr[2] * r).toFixed(2) +
+                '" fill="url(#' + (croissante ? 'cratere-d' : 'cratere-g') + ')" opacity="' + (0.06 + 0.5 * proximite).toFixed(2) + '"/>';
     }
-    detail += relief;
+    detail += '<g filter="url(#fondu-lune)">' + relief + '</g>';
     detail += points + '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) +
               '" filter="url(#relief-lune)" opacity="0.18"/>';
     var t = 4 * r;
@@ -683,12 +683,13 @@
       '<filter id="mers-lune" x="-20%" y="-20%" width="140%" height="140%"><feTurbulence type="fractalNoise" baseFrequency="' + (2.2 / r).toFixed(3) +
       '" numOctaves="3" seed="5" result="bruit"/><feDisplacementMap in="SourceGraphic" in2="bruit" scale="' + (r * 0.22).toFixed(1) +
       '" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="' + (r * 0.018).toFixed(2) + '"/></filter>' +
-      '<linearGradient id="cratere-d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.75"/>' +
-      '<stop offset="0.35" stop-color="#b8b2a2" stop-opacity="0.35"/><stop offset="0.7" stop-color="#5f5b52" stop-opacity="0.75"/>' +
-      '<stop offset="1" stop-color="#4a4740" stop-opacity="0.85"/></linearGradient>' +
-      '<linearGradient id="cratere-g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.75"/>' +
-      '<stop offset="0.35" stop-color="#b8b2a2" stop-opacity="0.35"/><stop offset="0.7" stop-color="#5f5b52" stop-opacity="0.75"/>' +
-      '<stop offset="1" stop-color="#4a4740" stop-opacity="0.85"/></linearGradient>' +
+      '<linearGradient id="cratere-d" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.5"/>' +
+      '<stop offset="0.4" stop-color="#c2bcac" stop-opacity="0.15"/><stop offset="0.75" stop-color="#6f6a60" stop-opacity="0.45"/>' +
+      '<stop offset="1" stop-color="#5a564d" stop-opacity="0.55"/></linearGradient>' +
+      '<linearGradient id="cratere-g" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#fffdf2" stop-opacity="0.5"/>' +
+      '<stop offset="0.4" stop-color="#c2bcac" stop-opacity="0.15"/><stop offset="0.75" stop-color="#6f6a60" stop-opacity="0.45"/>' +
+      '<stop offset="1" stop-color="#5a564d" stop-opacity="0.55"/></linearGradient>' +
+      '<filter id="fondu-lune"><feGaussianBlur stdDeviation="' + (r * 0.008).toFixed(2) + '"/></filter>' +
       '<radialGradient id="eclat-lune"><stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="0.3" stop-color="#fffdf5" stop-opacity="0.45"/>' +
       '<stop offset="1" stop-color="#fffdf5" stop-opacity="0"/></radialGradient>' +
       '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (12 / r).toFixed(3) +
