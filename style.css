@@ -478,7 +478,9 @@ body.nuit .carte, body.nuit #bloc-horaire, body.nuit #semaine {
 }
 /* Heure dorée : blocs un peu plus transparents pour laisser voir le soleil bas */
 body.dore .carte, body.dore #bloc-horaire, body.dore #semaine { background: rgba(20, 18, 40, 0.62); }
-body.nuit #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies couleurs */
+body.nuit #reflets, body.avec-lune #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies couleurs */
+/* Lune derrière les nuages ou la pluie : pâle et un peu floue */
+.lune.voilee { opacity: 0.5; -webkit-filter: blur(1.5px); filter: blur(1.5px); }
 
 /* Bourrasque animée (uniquement transform/opacity : calculé par la puce graphique) */
 .bourrasque { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }

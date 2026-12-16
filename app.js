@@ -1188,7 +1188,12 @@
     };
     calque('decor').innerHTML = decors[fond] ? decors[fond]() : '';
     // devant les blocs : le lens flare (soleil) ou la lune (nuit), dans la zone vide à droite de la carte « Demain »
-    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 100, 168, 40) : '');
+    // la lune toutes les nuits : nette par ciel dégagé, voilée derrière les nuages ou la pluie (cachée par le brouillard)
+    var luneVisible = fond === 'nuit' || (!jour && ['soleil', 'arc', 'dore', 'brouillard'].indexOf(fond) < 0);
+    var voile = fond === 'nuit' ? '' : ' voilee';
+    var htmlLune = luneVisible ? lune(window.innerWidth - 100, 168, 40).replace('class="lune"', 'class="lune' + voile + '"') : '';
+    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : htmlLune;
+    if (luneVisible) { document.body.className += ' avec-lune'; }
     calque('decor-vent').innerHTML = vent ? grandVent() : '';
     programmerAnimations(fond, vent);
   }
