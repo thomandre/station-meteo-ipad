@@ -588,15 +588,36 @@
     var croissante = p < 0.5;                     // éclairée à droite (hémisphère nord)
     var ext = croissante ? 1 : 0;                 // arc extérieur côté éclairé
     var term = (k > 0) === croissante ? 0 : 1;    // le terminateur bombe vers le côté éclairé (croissant) ou opposé (gibbeuse)
-    var d = 'M' + cx + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 0 ' + ext + ' ' + cx + ' ' + (cy + r) +
-            ' A' + rx.toFixed(1) + ' ' + r + ' 0 0 ' + term + ' ' + cx + ' ' + (cy - r) + ' Z';
-    return '<svg class="lune" width="' + (r * 6) + '" height="' + (r * 6) + '" style="left:' + (cx - 3 * r) + 'px;top:' +
-      (cy - 3 * r) + 'px" viewBox="' + (cx - 3 * r) + ' ' + (cy - 3 * r) + ' ' + (6 * r) + ' ' + (6 * r) + '">' +
-      '<defs><radialGradient id="halo-lune"><stop offset="0.3" stop-color="#dfe8ff" stop-opacity="0.18"/>' +
-      '<stop offset="1" stop-color="#dfe8ff" stop-opacity="0"/></radialGradient></defs>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + (3 * r) + '" fill="url(#halo-lune)"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#2a3550" fill-opacity="0.55"/>' +
-      '<path d="' + d + '" fill="#f3f0e4"/></svg>';
+    var eclairee = 'M' + cx + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 0 ' + ext + ' ' + cx + ' ' + (cy + r) +
+                   ' A' + rx.toFixed(1) + ' ' + r + ' 0 0 ' + term + ' ' + cx + ' ' + (cy - r) + ' Z';
+    // « mers » lunaires et cratères (positions relatives au rayon, à peu près celles de la face visible)
+    var mers = [[-0.30, -0.35, 0.30, 0.22], [0.15, -0.30, 0.22, 0.18], [0.30, 0.05, 0.20, 0.25], [-0.10, 0.10, 0.34, 0.20],
+                [-0.45, 0.15, 0.18, 0.26], [0.05, 0.45, 0.16, 0.10]];
+    var cratères = [[0.10, 0.62, 0.07], [-0.55, -0.10, 0.05], [0.55, -0.45, 0.05], [-0.20, 0.55, 0.04], [0.62, 0.35, 0.04]];
+    var detail = '', i;
+    for (i = 0; i < mers.length; i++) {
+      var m = mers[i];
+      detail += '<ellipse cx="' + (cx + m[0] * r).toFixed(1) + '" cy="' + (cy + m[1] * r).toFixed(1) + '" rx="' + (m[2] * r).toFixed(1) +
+                '" ry="' + (m[3] * r).toFixed(1) + '" fill="#9c9a90" fill-opacity="0.26"/>';
+    }
+    for (i = 0; i < cratères.length; i++) {
+      var c = cratères[i];
+      detail += '<circle cx="' + (cx + c[0] * r).toFixed(1) + '" cy="' + (cy + c[1] * r).toFixed(1) + '" r="' + (c[2] * r).toFixed(1) +
+                '" fill="#c9c4b4" stroke="#fffdf4" stroke-opacity="0.6" stroke-width="0.6"/>';
+    }
+    var t = 4 * r;
+    return '<svg class="lune" width="' + (2 * t) + '" height="' + (2 * t) + '" style="left:' + (cx - t) + 'px;top:' + (cy - t) +
+      'px" viewBox="' + (cx - t) + ' ' + (cy - t) + ' ' + (2 * t) + ' ' + (2 * t) + '"><defs>' +
+      '<radialGradient id="halo-lune"><stop offset="0.25" stop-color="#eef2ff" stop-opacity="0.4"/>' +
+      '<stop offset="0.5" stop-color="#c9d6ff" stop-opacity="0.08"/><stop offset="1" stop-color="#c9d6ff" stop-opacity="0"/></radialGradient>' +
+      '<radialGradient id="sol-lune" cx="0.45" cy="0.42" r="0.62"><stop offset="0" stop-color="#ffffff"/>' +
+      '<stop offset="0.75" stop-color="#f6f2e6"/><stop offset="1" stop-color="#d6d0bf"/></radialGradient>' +
+      '<clipPath id="part-eclairee"><path d="' + eclairee + '"/></clipPath>' +
+      '<filter id="flou-lune"><feGaussianBlur stdDeviation="' + (r * 0.05).toFixed(2) + '"/></filter></defs>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + t + '" fill="url(#halo-lune)"/>' +
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#3a4666" fill-opacity="0.32"/>' +      // lumière cendrée, très discrète
+      '<g clip-path="url(#part-eclairee)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#sol-lune)"/>' +
+      '<g filter="url(#flou-lune)">' + detail + '</g></g></svg>';
   }
   function cielEtoile() {
     var W = window.innerWidth, html = '';
@@ -606,51 +627,105 @@
               hasard(0, 100).toFixed(1) + '%;width:' + t.toFixed(1) + 'px;height:' + t.toFixed(1) + 'px;opacity:' +
               hasard(0.35, 0.95).toFixed(2) + '"></i>';
     }
-    return html + lune(W - 95, 175, 30);   // dans la zone vide à droite de la carte « Demain »
+    return html;   // la lune est dessinée devant les blocs (voir effetsMeteo)
   }
 
   // ----- Brouillard : brume laiteuse qui monte du bas -----
   function brume() { return '<div class="brume"></div><div class="brume brume2"></div>'; }
 
-  // ----- Orage : éclair figé et sa lueur -----
+  // ----- Orage : éclair figé (tracé fractal), halos, nuages éclairés de l'intérieur -----
+  function zigzag(x1, y1, x2, y2, deplacement, finesse) {
+    // déplacement du point milieu, récursif : donne le tracé irrégulier d'un éclair
+    if (deplacement < finesse) { return [[x2, y2]]; }
+    var mx = (x1 + x2) / 2 + hasard(-1, 1) * deplacement, my = (y1 + y2) / 2 + hasard(-0.3, 0.3) * deplacement;
+    return zigzag(x1, y1, mx, my, deplacement / 2, finesse).concat(zigzag(mx, my, x2, y2, deplacement / 2, finesse));
+  }
+  function chemin(pts) {
+    return 'M' + pts.map(function (q) { return q[0].toFixed(1) + ' ' + q[1].toFixed(1); }).join('L');
+  }
   function eclair() {
     var W = window.innerWidth, H = window.innerHeight;
-    var x = W * 0.93, y = 0, pts = [[x, y]], ram = '';
-    while (y < H * 0.62) {
-      x += hasard(-24, 16); y += hasard(18, 38);
-      pts.push([x, y]);
-      if (Math.random() < 0.22) {             // ramification
-        var bx = x, by = y, rb = 'M' + bx.toFixed(0) + ' ' + by.toFixed(0);
-        for (var k = 0; k < 4; k++) { bx += hasard(-30, 5); by += hasard(12, 26); rb += 'L' + bx.toFixed(0) + ' ' + by.toFixed(0); }
-        ram += '<path d="' + rb + '" stroke-width="1.2" stroke-opacity="0.6"/>';
-      }
+    var x0 = W * 0.9, y0 = 0, x1 = W * 0.84, y1 = H * 0.66;
+    var tronc = [[x0, y0]].concat(zigzag(x0, y0, x1, y1, 90, 3));
+    var branches = '';
+    for (var i = 8; i < tronc.length - 10; i += Math.floor(hasard(12, 26))) {
+      var dep = tronc[i], dir = Math.random() < 0.6 ? -1 : 1, lg = hasard(60, 160) * (1 - i / tronc.length);
+      var fin = [dep[0] + dir * lg * hasard(0.5, 0.9), dep[1] + lg];
+      var br = [dep].concat(zigzag(dep[0], dep[1], fin[0], fin[1], lg * 0.35, 3));
+      branches += '<path d="' + chemin(br) + '" stroke-width="' + hasard(0.8, 1.4).toFixed(1) + '" stroke-opacity="' +
+                  hasard(0.45, 0.75).toFixed(2) + '"/>';
     }
-    var d = 'M' + pts.map(function (p) { return p[0].toFixed(0) + ' ' + p[1].toFixed(0); }).join('L');
-    return '<div class="lueur-orage"></div><svg class="eclair" width="' + W + '" height="' + H + '">' +
-      '<path d="' + d + '" stroke-width="7" stroke-opacity="0.25"/>' + ram +
-      '<path d="' + d + '" stroke-width="2.2"/></svg>';
+    var d = chemin(tronc);
+    return '<div class="nuages-orage"></div><div class="lueur-orage"></div>' +
+      '<svg class="eclair" width="' + W + '" height="' + H + '">' +
+      '<g class="halo-large"><path d="' + d + '" stroke-width="22"/></g>' +
+      '<g class="halo-moyen"><path d="' + d + '" stroke-width="7"/>' + branches + '</g>' +
+      '<g class="coeur"><path d="' + d + '" stroke-width="2.6"/>' + branches + '</g></svg>';
   }
 
-  // ----- Grand vent : feuilles et traits de vent figés en diagonale -----
-  function feuilleSvg(couleur) {
-    return '<svg width="100%" height="100%" viewBox="0 0 24 24"><path d="M12 2C7 6 5 11 6 16c2 3 6 5 6 6 0-1 4-3 6-6 1-5-1-10-6-14z" fill="' +
-           couleur + '"/><path d="M12 4v18M12 10l-3-2M12 13l3-2M12 16l-3-2" stroke="rgba(0,0,0,0.25)" stroke-width="0.8" fill="none"/></svg>';
-  }
-  function grandVent() {
-    var W = window.innerWidth, H = window.innerHeight, html = '', i;
-    var traits = '';
-    for (i = 0; i < 12; i++) {
-      var x = hasard(-0.1, 0.85) * W, y = hasard(0.05, 0.95) * H, l = hasard(160, 340);
-      traits += '<path d="M' + x.toFixed(0) + ' ' + y.toFixed(0) + ' q' + (l / 2).toFixed(0) + ' ' + (-l * 0.12).toFixed(0) + ' ' +
-                l.toFixed(0) + ' ' + (-l * 0.05).toFixed(0) + (Math.random() < 0.4 ? ' q12 -2 10 -14 q-6 -8 -14 0' : '') + '"/>';
+  // ----- Grand vent : feuilles de chêne emportées le long d'une rafale, fines lignes de vent effilées -----
+  function feuilleChene(id, c1, c2) {
+    // contour lobé : une ellipse allongée dont le bord ondule (lobes du chêne)
+    var pts = [], n = 64;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * 2 * Math.PI, lobe = 1 + 0.16 * Math.abs(Math.sin(3.5 * a));
+      var rx = 7.6 * lobe * (0.8 + 0.2 * Math.cos(a) * Math.cos(a)), ry = 11 * lobe;
+      pts.push([12 + rx * Math.sin(a), 12 - ry * Math.cos(a) * (Math.cos(a) > 0 ? 0.95 : 1)]);
     }
-    html += '<svg class="traits-vent" width="' + W + '" height="' + H + '">' + traits + '</svg>';
-    var couleurs = ['#c9772f', '#b85a2a', '#d9a441', '#8f6a3a', '#a7532c'];
-    for (i = 0; i < 7; i++) {
-      var t = hasard(26, 40);
-      html += '<i class="feuille" style="left:' + hasard(0, 96).toFixed(1) + '%;top:' + hasard(0, 94).toFixed(1) + '%;width:' + t.toFixed(0) +
-              'px;height:' + t.toFixed(0) + 'px;-webkit-transform:rotate(' + hasard(20, 160).toFixed(0) + 'deg);transform:rotate(' +
-              hasard(20, 160).toFixed(0) + 'deg)">' + feuilleSvg(couleurs[i % couleurs.length]) + '</i>';
+    return '<svg width="100%" height="100%" viewBox="0 0 24 26"><defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></linearGradient></defs>' +
+      '<path d="' + chemin(pts) + 'Z" fill="url(#' + id + ')"/>' +
+      '<path d="M12 1.5V25M12 7l-3.5-2.5M12 11l4-2.5M12 15l-4-2.5M12 19l3.5-2.5" stroke="rgba(60,30,10,0.45)" stroke-width="0.7" fill="none"/></svg>';
+  }
+  function feuilleErable(id, c1, c2) {
+    return '<svg width="100%" height="100%" viewBox="0 0 24 24"><defs><radialGradient id="' + id + '" cx="0.5" cy="0.55" r="0.6">' +
+      '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient></defs>' +
+      '<path d="M12 1l1.6 3.6 2.6-1.2-.6 3.8 3.4-.6-1.4 2.8 3.4 1.8-3.6 1.4 1 2.4-3.6-.6-.6 2.6-2.6-2.2V23h-1v-5.2l-2.6 2.2' +
+      '-.6-2.6-3.6.6 1-2.4-3.6-1.4 3.4-1.8-1.4-2.8 3.4.6-.6-3.8 2.6 1.2z" fill="url(#' + id + ')"/>' +
+      '<path d="M12 4v15M12 12l-5-4M12 12l5-4M12 14l-4 1.5M12 14l4 1.5" stroke="rgba(70,25,10,0.4)" stroke-width="0.6" fill="none"/></svg>';
+  }
+
+  function grandVent() {
+    var W = window.innerWidth, H = window.innerHeight, html = '', i, k;
+    // une rafale = une courbe qui traverse l'écran en montant légèrement
+    function rafale(y) {
+      var p = [[-0.05 * W, y], [0.3 * W, y - hasard(40, 90)], [0.65 * W, y + hasard(-30, 50)], [1.05 * W, y - hasard(60, 120)]];
+      return function (t) {   // point et angle sur la courbe de Bézier cubique
+        var u = 1 - t, x = u * u * u * p[0][0] + 3 * u * u * t * p[1][0] + 3 * u * t * t * p[2][0] + t * t * t * p[3][0];
+        var yy = u * u * u * p[0][1] + 3 * u * u * t * p[1][1] + 3 * u * t * t * p[2][1] + t * t * t * p[3][1];
+        var dx = 3 * u * u * (p[1][0] - p[0][0]) + 6 * u * t * (p[2][0] - p[1][0]) + 3 * t * t * (p[3][0] - p[2][0]);
+        var dy = 3 * u * u * (p[1][1] - p[0][1]) + 6 * u * t * (p[2][1] - p[1][1]) + 3 * t * t * (p[3][1] - p[2][1]);
+        return [x, yy, Math.atan2(dy, dx)];
+      };
+    }
+    var rafales = [rafale(H * hasard(0.35, 0.45)), rafale(H * hasard(0.75, 0.85))];
+    // lignes de vent : segments effilés le long des rafales
+    var defs = '', lignes = '';
+    for (k = 0; k < rafales.length; k++) {
+      for (i = 0; i < 5; i++) {
+        var t0 = hasard(0, 0.7), t1 = t0 + hasard(0.12, 0.3), dec = hasard(-26, 26), pts = [];
+        for (var t = t0; t <= t1; t += 0.02) { var q = rafales[k](t); pts.push([q[0], q[1] + dec]); }
+        var id = 'lv' + k + '_' + i;
+        defs += '<linearGradient id="' + id + '" gradientUnits="userSpaceOnUse" x1="' + pts[0][0].toFixed(0) + '" y1="0" x2="' +
+                pts[pts.length - 1][0].toFixed(0) + '" y2="0"><stop offset="0" stop-color="#e6f0ff" stop-opacity="0"/>' +
+                '<stop offset="0.6" stop-color="#e6f0ff" stop-opacity="0.35"/><stop offset="1" stop-color="#e6f0ff" stop-opacity="0"/></linearGradient>';
+        lignes += '<path d="' + chemin(pts) + '" stroke="url(#' + id + ')" stroke-width="' + hasard(1, 2.2).toFixed(1) + '"/>';
+      }
+    }
+    html += '<svg class="traits-vent" width="' + W + '" height="' + H + '"><defs>' + defs + '</defs>' + lignes + '</svg>';
+    // feuilles emportées le long des rafales, orientées dans le sens du vent
+    var teintes = [['#e0a03a', '#a8481e'], ['#d9772d', '#7c2f16'], ['#e8c25a', '#b46a22'], ['#b85a2a', '#5e2a12'], ['#cf8a3a', '#8a3a18']];
+    var n = 0;
+    for (k = 0; k < rafales.length; k++) {
+      var nb = k === 0 ? 4 : 3;
+      for (i = 0; i < nb; i++) {
+        var pos = rafales[k](hasard(0.08, 0.95)), taille = hasard(30, 46), tilt = pos[2] * 180 / Math.PI + hasard(-70, 70);
+        var c = teintes[n % teintes.length], erable = n % 2 === 0;
+        html += '<i class="feuille" style="left:' + (pos[0] - taille / 2).toFixed(0) + 'px;top:' + (pos[1] + hasard(-30, 30) - taille / 2).toFixed(0) +
+                'px;width:' + taille.toFixed(0) + 'px;height:' + (taille * 1.08).toFixed(0) + 'px;-webkit-transform:rotate(' + tilt.toFixed(0) +
+                'deg);transform:rotate(' + tilt.toFixed(0) + 'deg)">' +
+                (erable ? feuilleErable('fe' + (n++), c[0], c[1]) : feuilleChene('fe' + (n++), c[0], c[1])) + '</i>';
+      }
     }
     return html;
   }
@@ -769,7 +844,8 @@
       arc: function () { return arcEnCiel() + soleilDuCoin(); }, dore: soleilBas, soleil: soleilDuCoin, nuit: cielEtoile
     };
     calque('decor').innerHTML = decors[fond] ? decors[fond]() : '';
-    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : '';
+    // devant les blocs : le lens flare (soleil) ou la lune (nuit), dans la zone vide à droite de la carte « Demain »
+    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 95, 170, 34) : '');
     calque('decor-vent').innerHTML = vent ? grandVent() : '';
   }
 

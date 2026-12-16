@@ -397,19 +397,28 @@ body.brouillard { background: #1b222b; background: linear-gradient(#141a22, #232
 
 /* Orage */
 body.orage { background: #120f1f; background: linear-gradient(#0d0b18, #1d1630 55%, #2a2140); }
-.lueur-orage {
-  position: absolute; top: -20%; left: 45%; width: 70%; height: 90%; border-radius: 50%;
-  background: radial-gradient(ellipse, rgba(190, 170, 255, 0.28), rgba(150, 120, 255, 0.08) 45%, rgba(150, 120, 255, 0) 70%);
+.nuages-orage {   /* nuages sombres en haut de l'écran */
+  position: absolute; top: -5%; left: -5%; width: 110%; height: 45%;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='800' height='300'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.006 0.014' numOctaves='4' seed='9'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.32  0 0 0 0 0.48  0 0 0 1.5 -0.3'/></filter><rect width='800' height='300' filter='url(%23n)'/></svg>");
+  background-size: 100% 100%;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
+  opacity: 0.8;
 }
-.eclair { position: absolute; top: 0; left: 0; fill: none; stroke: #f3eeff; stroke-linejoin: round; stroke-linecap: round;
-  -webkit-filter: drop-shadow(0 0 6px rgba(200, 180, 255, 0.9)); filter: drop-shadow(0 0 6px rgba(200, 180, 255, 0.9)); }
+.lueur-orage {   /* les nuages éclairés de l'intérieur, au départ de l'éclair */
+  position: absolute; top: -25%; left: 62%; width: 60%; height: 75%; border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(225, 210, 255, 0.45), rgba(170, 140, 255, 0.14) 40%, rgba(150, 120, 255, 0) 70%);
+}
+.eclair { position: absolute; top: 0; left: 0; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.eclair .halo-large { stroke: rgba(170, 140, 255, 0.26); -webkit-filter: blur(9px); filter: blur(9px); }
+.eclair .halo-moyen { stroke: rgba(215, 200, 255, 0.6); -webkit-filter: blur(2.5px); filter: blur(2.5px); }
+.eclair .coeur { stroke: #fbf8ff; }
 .carte .orage { color: #d7c8ff; font-weight: 600; }
 
 /* Grand vent (se superpose aux autres décors) */
 #decor-vent { position: fixed; top: 0; left: 0; right: 0; bottom: 0; pointer-events: none; z-index: 5; }
-.traits-vent { position: absolute; top: 0; left: 0; fill: none; stroke: rgba(230, 240, 255, 0.22); stroke-width: 2; stroke-linecap: round; }
-.feuille { position: absolute; display: block; opacity: 0.92;
-  -webkit-filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4)); filter: drop-shadow(1px 2px 2px rgba(0, 0, 0, 0.4)); }
+.traits-vent { position: absolute; top: 0; left: 0; fill: none; stroke-linecap: round; }
+.feuille { position: absolute; display: block; opacity: 0.95;
+  -webkit-filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); }
 
 /* Arc-en-ciel : ciel bleu, arc à l'opposé du soleil */
 body.arc { background: #2a6dbd; background: linear-gradient(#1d5aa6 0%, #3478c6 45%, #6aa8e6 100%); }
@@ -434,3 +443,4 @@ body.nuit .carte, body.nuit #bloc-horaire, body.nuit #semaine {
 }
 /* Heure dorée : blocs un peu plus transparents pour laisser voir le soleil bas */
 body.dore .carte, body.dore #bloc-horaire, body.dore #semaine { background: rgba(20, 18, 40, 0.62); }
+body.nuit #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies couleurs */
