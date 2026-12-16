@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <!-- Plein écran quand la page est ajoutée à l'écran d'accueil de l'iPad -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Météo">
+  <title>Météo maison</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header id="entete">
+    <div id="lieu">…</div>
+    <div id="etat">Chargement…</div>
+  </header>
+
+  <main>
+    <section id="jours-principaux">
+      <div class="carte" id="carte-0"></div>
+      <div class="carte" id="carte-1"></div>
+    </section>
+
+    <section id="bloc-horaire">
+      <h2>Prochaines 24 heures</h2>
+      <div id="graphique"></div>
+    </section>
+
+    <section id="semaine"></section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
