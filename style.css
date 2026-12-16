@@ -107,9 +107,17 @@ body {
   padding: 9px 12px;
   -webkit-appearance: none;
 }
-/* Boutons de choix (segments et grilles) */
+/* Menus déroulants avec flèche */
+.panneau select {
+  padding-right: 34px;
+  background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%238a97ab' stroke-width='2'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* Boutons de choix (fêtes du jour) */
 .segments { display: flex; }
-.segments button, .grille button {
+.segments button {
   background: #0b1220;
   border: 1px solid #2a3550;
   color: #b9c4d4;
@@ -119,21 +127,15 @@ body {
 .segments button + button { border-left: 0; }
 .segments button:first-child { border-radius: 10px 0 0 10px; }
 .segments button:last-child { border-radius: 0 10px 10px 0; }
-.grille { display: grid; grid-gap: 6px; margin-bottom: 4px; }
-.grille-mois { grid-template-columns: repeat(6, 1fr); }
-.grille-jours { grid-template-columns: repeat(11, 1fr); }
-.grille button { padding: 10px 0; margin: 0; }
-.panneau .segments button.actif, .panneau .grille button.actif {
+.panneau .segments button.actif {
   background: #2b5fa8; border-color: #2b5fa8; color: #fff; font-weight: 600;
 }
-.panneau .grille button[disabled] { opacity: 0.25; }
-.panneau .sous-titre { font-size: 15px; color: #8a97ab; margin: 10px 0 6px; }
-#r-ajouter { margin-top: 10px; padding-left: 28px; padding-right: 28px; }
+
 #r-ville { flex: 1 1 280px; }
-#r-nom { flex: 2 1 200px; }
-#r-annee { flex: 1 1 170px; }
+#r-nom { flex: 1 1 150px; }
+#r-annee { width: 170px; }
 .panneau button { background: #2b5fa8; border-color: #2b5fa8; font-weight: 600; }
-.panneau .segments button, .panneau .grille button { background: #0b1220; border-color: #2a3550; font-weight: 400; }
+.panneau .segments button { background: #0b1220; border-color: #2a3550; font-weight: 400; }
 #r-fermer { background: #3b475c; border-color: #3b475c; }
 .panneau .message { font-size: 15px; color: #7cc4ff; min-height: 18px; }
 .panneau .note { font-size: 14px; color: #8a97ab; margin: 4px 0 0; }

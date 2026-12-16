@@ -140,35 +140,21 @@
 
   // ---------- Panneau de réglages ----------
 
-  // ---------- Boutons (à la place des menus déroulants) ----------
+  // ---------- Formulaire ----------
 
-  var choixJour = null, choixMois = null;
-
-  function joursDansMois(m) { return new Date(2024, m, 0).getDate(); } // 2024 : 29 février accepté
+  function remplirSelects() {
+    var j = '', m = '', i;
+    for (i = 1; i <= 31; i++) { j += '<option value="' + i + '">' + i + '</option>'; }
+    for (i = 0; i < 12; i++) { m += '<option value="' + (i + 1) + '">' + MOIS[i] + '</option>'; }
+    $('r-jour').innerHTML = j;
+    $('r-mois').innerHTML = m;
+  }
 
   function marquerActif(conteneur, valeur) {
     var boutons = conteneur.getElementsByTagName('button');
     for (var i = 0; i < boutons.length; i++) {
       boutons[i].className = boutons[i].getAttribute('data-val') === String(valeur) ? 'actif' : '';
     }
-  }
-
-  function dessinerJours() {
-    var max = choixMois ? joursDansMois(choixMois) : 31;
-    if (choixJour > max) { choixJour = null; }
-    var html = '';
-    for (var i = 1; i <= 31; i++) {
-      html += '<button data-val="' + i + '"' + (i > max ? ' disabled' : '') + '>' + i + '</button>';
-    }
-    $('r-jour').innerHTML = html;
-    marquerActif($('r-jour'), choixJour);
-  }
-
-  function remplirGrilles() {
-    var html = '';
-    for (var i = 0; i < 12; i++) { html += '<button data-val="' + (i + 1) + '">' + MOIS_COURTS[i] + '</button>'; }
-    $('r-mois').innerHTML = html;
-    dessinerJours();
   }
 
   // Renvoie la valeur du bouton touché dans un conteneur, ou null
@@ -199,19 +185,16 @@
 
   function ajouter() {
     var nom = $('r-nom').value.replace(/^\s+|\s+$/g, '');
-    var j = choixJour, m = choixMois;
+    var j = +$('r-jour').value, m = +$('r-mois').value;
     var a = parseInt($('r-annee').value, 10);
     if (!nom) { alerteForm('Indiquez un prénom.'); return; }
-    if (!m || !j) { alerteForm('Choisissez le mois et le jour.'); return; }
+    if (j > new Date(2024, m, 0).getDate()) { alerteForm('Cette date n’existe pas.'); return; }
     if (isNaN(a) || a < 1900 || a > new Date().getFullYear()) { a = null; }
     var liste = annivs();
     liste.push({ id: Date.now(), nom: nom, j: j, m: m, a: a });
     ecrire(CLE_ANNIVS, liste);
     $('r-nom').value = '';
     $('r-annee').value = '';
-    choixJour = null; choixMois = null;
-    marquerActif($('r-mois'), null);
-    dessinerJours();
     alerteForm('Anniversaire de ' + nom + ' ajouté.');
     afficherListe();
     afficherBandeau();
@@ -237,7 +220,7 @@
 
   // ---------- Démarrage ----------
 
-  remplirGrilles();
+  remplirSelects();
   afficherBandeau();
   setInterval(afficherBandeau, 10 * 60 * 1000); // passe au bon jour après minuit
 
@@ -251,19 +234,6 @@
     ecrire(CLE_SAINTS, v);
     marquerActif($('r-saints'), v);
     afficherBandeau();
-  });
-  $('r-mois').addEventListener('click', function (e) {
-    var v = valeurTouchee(e);
-    if (!v) { return; }
-    choixMois = +v;
-    marquerActif($('r-mois'), v);
-    dessinerJours();
-  });
-  $('r-jour').addEventListener('click', function (e) {
-    var v = valeurTouchee(e);
-    if (!v) { return; }
-    choixJour = +v;
-    marquerActif($('r-jour'), v);
   });
   $('r-liste').addEventListener('click', function (e) {
     var id = e.target.getAttribute('data-id');

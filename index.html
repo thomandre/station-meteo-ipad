@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css?v=3">
+  <link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
   <header id="entete">
@@ -62,21 +62,19 @@
       <h4>Anniversaires</h4>
       <div class="ligne">
         <input id="r-nom" type="text" placeholder="Prénom" autocomplete="off" autocorrect="off">
+        <select id="r-jour"></select>
+        <select id="r-mois"></select>
         <input id="r-annee" type="number" placeholder="Année (facultatif)" min="1900">
+        <button id="r-ajouter">Ajouter</button>
       </div>
-      <div class="sous-titre">Mois</div>
-      <div class="grille grille-mois" id="r-mois"></div>
-      <div class="sous-titre">Jour</div>
-      <div class="grille grille-jours" id="r-jour"></div>
-      <div class="ligne"><button id="r-ajouter">Ajouter</button></div>
       <div class="message" id="r-message"></div>
       <ul id="r-liste"></ul>
       <p class="note">Ces informations restent sur cet iPad et ne sont envoyées nulle part.</p>
     </div>
   </div>
 
-  <script src="app.js?v=3"></script>
-  <script src="saints.js?v=3"></script>
-  <script src="calendrier.js?v=3"></script>
+  <script src="app.js?v=4"></script>
+  <script src="saints.js?v=4"></script>
+  <script src="calendrier.js?v=4"></script>
 </body>
 </html>
