@@ -214,8 +214,10 @@ h2 { font-size: 16px; font-weight: 600; color: #8a97ab; margin: 0 0 2px 6px; }
 .jour + .jour { border-left: 1px solid #222d42; }
 .jour .nom { font-size: 17px; color: #b9c4d4; }
 .jour .ico { font-size: 34px; margin: 2px 0; }
-.jour .tmax { font-size: 24px; color: #ffb86b; }
-.jour .tmin { font-size: 20px; color: #7cc4ff; }
+.jour .temps-jour { font-size: 26px; white-space: nowrap; margin: 2px 0; }
+.jour .tmax { color: #ffb86b; }
+.jour .tmin { color: #7cc4ff; }
+.jour .sep { color: #3b475c; margin: 0 5px; }
 .jour .pluie { font-size: 15px; color: #8a97ab; margin-top: 2px; }
 .jour .pluie.oui { color: #7cc4ff; font-weight: 600; }
 .jour .vent-jour { font-size: 14px; font-weight: 600; margin-top: 2px; }

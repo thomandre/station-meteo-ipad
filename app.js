@@ -226,8 +226,8 @@
       html += '<div class="jour">' +
         '<div class="nom">' + nom + '</div>' +
         '<div class="ico">' + decrire(j.weather_code[k], 1).i + '</div>' +
-        '<div class="tmax">' + arrondi(j.temperature_2m_max[k]) + '</div>' +
-        '<div class="tmin">' + arrondi(j.temperature_2m_min[k]) + '</div>' +
+        '<div class="temps-jour"><span class="tmin">' + arrondi(j.temperature_2m_min[k]) + '</span>' +
+          '<span class="sep">/</span><span class="tmax">' + arrondi(j.temperature_2m_max[k]) + '</span></div>' +
         '<div class="pluie' + (proba >= 50 ? ' oui' : '') + '">💧 ' + proba + ' %</div>' +
         '<div class="vent-jour">' + ventDuJour(j, k) + '</div>' +
       '</div>';
