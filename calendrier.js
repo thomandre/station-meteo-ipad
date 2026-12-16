@@ -161,6 +161,65 @@
     el.innerHTML = html;
   }
 
+  // ---------- Copier / coller la liste des anniversaires ----------
+  // Format texte, une ligne par personne : « Prénom JJ/MM » ou « Prénom JJ/MM/AAAA »
+
+  function deux(n) { return (n < 10 ? '0' : '') + n; }
+
+  function listeEnTexte() {
+    return annivs().slice().sort(function (x, y) { return (x.m - y.m) || (x.j - y.j); }).map(function (p) {
+      return p.nom + ' ' + deux(p.j) + '/' + deux(p.m) + (p.a ? '/' + p.a : '');
+    }).join('\n');
+  }
+
+  function copierListe() {
+    var texte = listeEnTexte(), msg = $('r-transfert-message');
+    if (!texte) { msg.textContent = 'Aucun anniversaire à copier.'; return; }
+    // Safari iOS 12 n'a pas navigator.clipboard : on passe par une zone de texte sélectionnée
+    var zone = document.createElement('textarea');
+    zone.value = texte;
+    zone.setAttribute('readonly', '');
+    zone.style.position = 'fixed'; zone.style.top = '0'; zone.style.opacity = '0'; zone.style.fontSize = '16px';
+    document.body.appendChild(zone);
+    zone.focus();
+    zone.setSelectionRange(0, texte.length);   // nécessaire sur iOS (select() ne suffit pas)
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+    document.body.removeChild(zone);
+    var n = texte.split('\n').length;
+    if (ok) {
+      msg.textContent = n + ' anniversaire' + (n > 1 ? 's' : '') + ' copié' + (n > 1 ? 's' : '') + '. À coller dans un message, une note…';
+    } else {   // repli : on affiche la liste pour une copie à la main
+      $('r-zone-coller').className = '';
+      $('r-texte').value = texte;
+      $('r-texte').focus();
+      $('r-texte').setSelectionRange(0, texte.length);
+      msg.textContent = 'Copie automatique impossible : la liste est sélectionnée ci-dessus, copiez-la à la main.';
+    }
+  }
+
+  function importerListe() {
+    var lignes = $('r-texte').value.split(/\r?\n/), liste = annivs(), ajoutes = 0, ignorees = 0;
+    for (var i = 0; i < lignes.length; i++) {
+      var l = lignes[i].replace(/^\s+|\s+$/g, '');
+      if (!l) { continue; }
+      var m = /^(.+?)[\s,;:-]+(\d{1,2})[\/.\-](\d{1,2})(?:[\/.\-](\d{4}))?$/.exec(l);
+      if (!m) { ignorees++; continue; }
+      var nom = m[1].replace(/[\s,;:-]+$/, ''), j = +m[2], mo = +m[3], a = m[4] ? +m[4] : null;
+      if (mo < 1 || mo > 12 || j < 1 || j > new Date(2024, mo, 0).getDate()) { ignorees++; continue; }
+      var existe = liste.some(function (p) { return p.nom.toLowerCase() === nom.toLowerCase() && p.j === j && p.m === mo; });
+      if (existe) { continue; }
+      liste.push({ id: Date.now() + i, nom: nom, j: j, m: mo, a: a });
+      ajoutes++;
+    }
+    ecrire(CLE_ANNIVS, liste);
+    afficherListe();
+    afficherBandeau();
+    $('r-transfert-message').textContent = ajoutes + ' anniversaire' + (ajoutes > 1 ? 's' : '') + ' ajouté' + (ajoutes > 1 ? 's' : '') +
+      (ignorees ? ' · ' + ignorees + ' ligne' + (ignorees > 1 ? 's' : '') + ' non comprise' + (ignorees > 1 ? 's' : '') + ' (format : Prénom JJ/MM/AAAA)' : '') + '.';
+    if (ajoutes && !ignorees) { $('r-texte').value = ''; $('r-zone-coller').className = 'cache'; }
+  }
+
   // ---------- Panneau de réglages ----------
 
   // ---------- Formulaire ----------
@@ -256,6 +315,13 @@
   $('r-fermer').addEventListener('click', fermer);
   $('r-recharger').addEventListener('click', function () { window.location.reload(); });
   $('r-ajouter').addEventListener('click', ajouter);
+  $('r-copier').addEventListener('click', copierListe);
+  $('r-coller').addEventListener('click', function () {
+    var z = $('r-zone-coller');
+    z.className = z.className ? '' : 'cache';
+    if (!z.className) { $('r-texte').focus(); }
+  });
+  $('r-importer').addEventListener('click', importerListe);
   $('r-ville-ok').addEventListener('click', enregistrerVille);
   $('r-effets').addEventListener('click', function (e) {
     var v = valeurTouchee(e);

@@ -510,3 +510,13 @@ body.leger #decor-anim .trace-goutte { -webkit-backdrop-filter: none; backdrop-f
   background: rgba(255, 207, 107, 0.92); color: #1a1206; font-size: 13px; font-weight: 600;
   padding: 3px 12px; border-radius: 10px; pointer-events: none;
 }
+
+/* Copier / coller la liste des anniversaires */
+.panneau .transfert { margin-top: 10px; }
+.panneau button.secondaire { background: #22304a; border-color: #2f3f5e; font-weight: 500; }
+#r-zone-coller.cache { display: none; }
+#r-texte {
+  width: 100%; box-sizing: border-box; font-size: 17px; font-family: inherit; line-height: 1.4;
+  border-radius: 10px; border: 1px solid #2a3550; background: #0b1220; color: #e8eef7; padding: 10px 12px;
+  margin: 6px 0 8px; -webkit-user-select: text; user-select: text;
+}

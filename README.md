@@ -70,6 +70,8 @@ Pour régénérer les images : `apercus/scene.html?scene=cuisine` (ou `entree`, 
 - **Fêtes du jour** : afficher le saint du jour tous les jours, seulement « Bonne fête » pour les prénoms de la famille, ou rien.
 - **Anniversaires** : prénom, jour, mois et, si on veut, année de naissance pour afficher l'âge. Le jour J, un bandeau « Joyeux anniversaire » s'affiche. Sinon, l'en-tête montre ceux des 30 prochains jours.
 
+- **Copier / coller la liste** : « Copier la liste » copie tous les anniversaires en texte (une ligne par personne, `Léa 18/12/2014` ou `Mamie 05/03`) ; « Coller une liste » ajoute ceux d'une liste collée (sans doublons). Pratique pour préparer la liste sur un ordinateur et l'envoyer à l'iPad par message.
+
 Ces réglages sont enregistrés **uniquement sur l'iPad**, dans la mémoire de Safari. Ils ne sont pas dans le dépôt GitHub, qui est public.
 Effacer les données de Safari les supprime.
 

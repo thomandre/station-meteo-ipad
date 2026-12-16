@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css?v=74">
+  <link rel="stylesheet" href="style.css?v=75">
 </head>
 <body>
   <header id="entete">
@@ -69,6 +69,15 @@
       </div>
       <div class="message" id="r-message"></div>
       <ul id="r-liste"></ul>
+      <div class="ligne transfert">
+        <button id="r-copier" class="secondaire">Copier la liste</button>
+        <button id="r-coller" class="secondaire">Coller une liste</button>
+      </div>
+      <div id="r-zone-coller" class="cache">
+        <textarea id="r-texte" rows="5" placeholder="Une ligne par personne, par exemple :&#10;Léa 18/12/2014&#10;Mamie 05/03"></textarea>
+        <div class="ligne"><button id="r-importer">Ajouter ces anniversaires</button></div>
+      </div>
+      <div class="message" id="r-transfert-message"></div>
       <p class="note">Ces informations restent sur cet iPad et ne sont envoyées nulle part.</p>
 
       <h4>Animations</h4>
@@ -89,8 +98,8 @@
     </div>
   </div>
 
-  <script src="app.js?v=74"></script>
-  <script src="saints.js?v=74"></script>
-  <script src="calendrier.js?v=74"></script>
+  <script src="app.js?v=75"></script>
+  <script src="saints.js?v=75"></script>
+  <script src="calendrier.js?v=75"></script>
 </body>
 </html>
