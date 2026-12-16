@@ -447,38 +447,19 @@ body.nuit #reflets { mix-blend-mode: normal; }   /* la lune garde ses vraies cou
 
 /* Bourrasque animée (uniquement transform/opacity : calculé par la puce graphique) */
 .bourrasque { position: absolute; top: 0; left: 0; width: 100%; height: 100%; overflow: hidden; }
-.volante { position: absolute; left: 0; display: block; opacity: 0; }
-.volante b { display: block; -webkit-filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.45)); }
-.en-cours .volante { -webkit-animation-timing-function: ease-in-out; animation-timing-function: ease-in-out;
-  -webkit-animation-iteration-count: 1; animation-iteration-count: 1; -webkit-animation-fill-mode: both; animation-fill-mode: both; }
-.en-cours .vole1 { -webkit-animation-name: vole1; animation-name: vole1; }
-.en-cours .vole2 { -webkit-animation-name: vole2; animation-name: vole2; }
-.en-cours .vole3 { -webkit-animation-name: vole3; animation-name: vole3; }
-.en-cours .volante b { -webkit-animation: tournoie 2.4s linear infinite; animation: tournoie 2.4s linear infinite; }
+.volante, .filet { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+.volante b { position: absolute; left: 0; top: 0; display: block; will-change: transform; }
+/* ombre : copie sombre et floue, décalée en bas à droite ; elle tournoie comme la feuille mais garde sa direction */
+.volante .ombre { margin: 7px 0 0 5px; opacity: 0.35; -webkit-filter: brightness(0) blur(2px); filter: brightness(0) blur(2px); }
+.volante.loin { opacity: 0.55; }
+.volante.loin .corps { -webkit-filter: blur(0.6px) saturate(0.7); filter: blur(0.6px) saturate(0.7); }
+.volante.loin .ombre { display: none; }
+.volante.proche .corps { -webkit-filter: blur(2.5px); filter: blur(2.5px); }
+.volante.proche .ombre { margin: 18px 0 0 12px; -webkit-filter: brightness(0) blur(6px); filter: brightness(0) blur(6px); opacity: 0.3; }
+.filet { height: 1.5px; border-radius: 1px;
+  background: linear-gradient(90deg, rgba(230, 240, 255, 0), rgba(230, 240, 255, 0.45) 70%, rgba(230, 240, 255, 0)); }
+.feuille.senvole { -webkit-filter: none; filter: none; will-change: transform; }
 .en-cours .traits-vent { -webkit-animation: souffle 8s ease-in-out 1; animation: souffle 8s ease-in-out 1; }
-
-@-webkit-keyframes vole1 { 0% { -webkit-transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  30% { -webkit-transform: translate3d(25vw, -50px, 0); } 60% { -webkit-transform: translate3d(60vw, 15px, 0); }
-  94% { opacity: 1; } 100% { -webkit-transform: translate3d(112vw, -70px, 0); opacity: 0; } }
-@keyframes vole1 { 0% { transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  30% { transform: translate3d(25vw, -50px, 0); } 60% { transform: translate3d(60vw, 15px, 0); }
-  94% { opacity: 1; } 100% { transform: translate3d(112vw, -70px, 0); opacity: 0; } }
-@-webkit-keyframes vole2 { 0% { -webkit-transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  35% { -webkit-transform: translate3d(30vw, 40px, 0); } 70% { -webkit-transform: translate3d(70vw, -30px, 0); }
-  94% { opacity: 1; } 100% { -webkit-transform: translate3d(112vw, 20px, 0); opacity: 0; } }
-@keyframes vole2 { 0% { transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  35% { transform: translate3d(30vw, 40px, 0); } 70% { transform: translate3d(70vw, -30px, 0); }
-  94% { opacity: 1; } 100% { transform: translate3d(112vw, 20px, 0); opacity: 0; } }
-@-webkit-keyframes vole3 { 0% { -webkit-transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  25% { -webkit-transform: translate3d(20vw, -80px, 0); } 55% { -webkit-transform: translate3d(55vw, -20px, 0); }
-  80% { -webkit-transform: translate3d(85vw, -90px, 0); } 94% { opacity: 1; } 100% { -webkit-transform: translate3d(112vw, -60px, 0); opacity: 0; } }
-@keyframes vole3 { 0% { transform: translate3d(-12vw, 0, 0); opacity: 0; } 6% { opacity: 1; }
-  25% { transform: translate3d(20vw, -80px, 0); } 55% { transform: translate3d(55vw, -20px, 0); }
-  80% { transform: translate3d(85vw, -90px, 0); } 94% { opacity: 1; } 100% { transform: translate3d(112vw, -60px, 0); opacity: 0; } }
-@-webkit-keyframes tournoie { 0% { -webkit-transform: rotate(0) rotateX(0); } 50% { -webkit-transform: rotate(200deg) rotateX(170deg); }
-  100% { -webkit-transform: rotate(400deg) rotateX(360deg); } }
-@keyframes tournoie { 0% { transform: rotate(0) rotateX(0); } 50% { transform: rotate(200deg) rotateX(170deg); }
-  100% { transform: rotate(400deg) rotateX(360deg); } }
 @-webkit-keyframes souffle { 0%, 100% { -webkit-transform: translate3d(0, 0, 0); opacity: 0.7; }
   40% { -webkit-transform: translate3d(40px, -6px, 0); opacity: 1; } }
 @keyframes souffle { 0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.7; }

@@ -677,6 +677,8 @@
       '<path d="' + chemin(pts) + 'Z" fill="url(#' + id + ')"/>' +
       '<path d="M12 1.5V25M12 7l-3.5-2.5M12 11l4-2.5M12 15l-4-2.5M12 19l3.5-2.5" stroke="rgba(60,30,10,0.45)" stroke-width="0.7" fill="none"/></svg>';
   }
+  var TEINTES_FEUILLES = [['#e0a03a', '#a8481e'], ['#d9772d', '#7c2f16'], ['#e8c25a', '#b46a22'], ['#b85a2a', '#5e2a12'], ['#cf8a3a', '#8a3a18']];
+
   function feuilleErable(id, c1, c2) {
     return '<svg width="100%" height="100%" viewBox="0 0 24 24"><defs><radialGradient id="' + id + '" cx="0.5" cy="0.55" r="0.6">' +
       '<stop offset="0" stop-color="' + c1 + '"/><stop offset="1" stop-color="' + c2 + '"/></radialGradient></defs>' +
@@ -714,7 +716,7 @@
     }
     html += '<svg class="traits-vent" width="' + W + '" height="' + H + '"><defs>' + defs + '</defs>' + lignes + '</svg>';
     // feuilles emportées le long des rafales, orientées dans le sens du vent
-    var teintes = [['#e0a03a', '#a8481e'], ['#d9772d', '#7c2f16'], ['#e8c25a', '#b46a22'], ['#b85a2a', '#5e2a12'], ['#cf8a3a', '#8a3a18']];
+    var teintes = TEINTES_FEUILLES;
     var n = 0;
     for (k = 0; k < rafales.length; k++) {
       var nb = k === 0 ? 4 : 3;
@@ -727,17 +729,7 @@
                 (erable ? feuilleErable('fe' + (n++), c[0], c[1]) : feuilleChene('fe' + (n++), c[0], c[1])) + '</i>';
       }
     }
-    // bourrasque animée (jouée de temps en temps, voir lancerBourrasque) : feuilles qui traversent l'écran
-    var volantes = '';
-    for (i = 0; i < 7; i++) {
-      var tv = hasard(26, 40), cv = teintes[i % teintes.length];
-      volantes += '<i class="volante vole' + (i % 3 + 1) + '" style="top:' + hasard(8, 85).toFixed(0) + '%;-webkit-animation-delay:' +
-                  hasard(0, 3).toFixed(1) + 's;animation-delay:' + hasard(0, 3).toFixed(1) + 's;-webkit-animation-duration:' +
-                  hasard(4.5, 7).toFixed(1) + 's;animation-duration:' + hasard(4.5, 7).toFixed(1) + 's"><b style="width:' + tv.toFixed(0) +
-                  'px;height:' + (tv * 1.08).toFixed(0) + 'px;-webkit-animation-duration:' + hasard(1.6, 3).toFixed(1) + 's;animation-duration:' +
-                  hasard(1.6, 3).toFixed(1) + 's">' + (i % 2 ? feuilleChene('fv' + i, cv[0], cv[1]) : feuilleErable('fv' + i, cv[0], cv[1])) + '</b></i>';
-    }
-    html += '<div class="bourrasque">' + volantes + '</div>';
+    html += '<div class="bourrasque"></div><style id="style-bourrasque"></style>';
     return html;
   }
 
@@ -816,15 +808,108 @@
     try { choix = JSON.parse(localStorage.getItem('meteo-animations')); } catch (e) { /* ignoré */ }
     return choix !== 'non' && !reduit;
   }
-  var minuterieBourrasque = null;
-  function lancerBourrasque() {
-    var el = $('decor-vent');
-    if (!el || !animationsActives() || !el.querySelector('.bourrasque')) { return; }
-    el.className = '';
-    void el.offsetWidth;                 // force le redémarrage des animations CSS
-    el.className = 'en-cours';
-    setTimeout(function () { el.className = ''; }, 11000);   // fin : plus aucune animation en cours
+  var minuterieBourrasque = null, finBourrasque = null, numeroBourrasque = 0;
+
+  // @keyframes avec et sans préfixe -webkit- (Safari iOS 12)
+  function keyframes(nom, etapes) {
+    var corps = '', corpsW = '';
+    for (var i = 0; i < etapes.length; i++) {
+      var e = etapes[i], op = e[2] === undefined ? '' : 'opacity:' + e[2] + ';';
+      corps += e[0] + '%{transform:' + e[1] + ';' + op + '}';
+      corpsW += e[0] + '%{-webkit-transform:' + e[1] + ';' + op + '}';
+    }
+    return '@-webkit-keyframes ' + nom + '{' + corpsW + '}@keyframes ' + nom + '{' + corps + '}';
   }
+  function anim(nom, duree, retard, courbe) {
+    var v = nom + ' ' + duree.toFixed(2) + 's ' + (courbe || 'linear') + ' ' + retard.toFixed(2) + 's 1 both';
+    return '-webkit-animation:' + v + ';animation:' + v + ';';
+  }
+
+  // Trajet aléatoire d'une feuille de gauche à droite : accélérations, trous d'air, parfois une virevolte
+  function trajet(nom, W, H) {
+    var x = -0.12 * W, y = hasard(0.05, 0.85) * H, etapes = [[0, 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0)', 0]];
+    var n = Math.floor(hasard(4, 7)), poids = [], total = 0, i;
+    for (i = 0; i < n; i++) { poids.push(hasard(0.5, 1.6)); total += poids[i]; }
+    var pct = 0, virevolte = Math.floor(hasard(1, n - 1));
+    for (i = 0; i < n; i++) {
+      var pas = poids[i] / total;
+      x += (1.24 * W) * (i === n - 1 ? 1 : hasard(0.7, 1.3)) / n;
+      y = Math.max(0.02 * H, Math.min(0.95 * H, y + hasard(-110, 90)));
+      if (i === virevolte && Math.random() < 0.6) {          // petite boucle
+        var p1 = pct + pas * 33, p2 = pct + pas * 66;
+        etapes.push([p1.toFixed(1), 'translate3d(' + (x + 40).toFixed(0) + 'px,' + (y - 70).toFixed(0) + 'px,0)']);
+        etapes.push([p2.toFixed(1), 'translate3d(' + (x - 15).toFixed(0) + 'px,' + (y - 30).toFixed(0) + 'px,0)']);
+      }
+      pct += pas * 100;
+      etapes.push([Math.min(100, pct).toFixed(1), 'translate3d(' + x.toFixed(0) + 'px,' + y.toFixed(0) + 'px,0)', i === 0 ? 1 : undefined]);
+    }
+    etapes[etapes.length - 1][0] = '100';
+    return keyframes(nom, etapes);
+  }
+  // Façon de tournoyer propre à chaque feuille (rotation + basculement 3D)
+  function tournoiement(nom) {
+    var sens = Math.random() < 0.5 ? -1 : 1, r0 = hasard(0, 360), tours = hasard(360, 900) * sens;
+    var rx = hasard(180, 720), ry = hasard(0, 360);
+    return keyframes(nom, [[0, 'rotate(' + r0.toFixed(0) + 'deg) rotateX(0deg) rotateY(0deg)'],
+      [50, 'rotate(' + (r0 + tours * 0.45).toFixed(0) + 'deg) rotateX(' + (rx * 0.5).toFixed(0) + 'deg) rotateY(' + (ry * 0.6).toFixed(0) + 'deg)'],
+      [100, 'rotate(' + (r0 + tours).toFixed(0) + 'deg) rotateX(' + rx.toFixed(0) + 'deg) rotateY(' + ry.toFixed(0) + 'deg)']]);
+  }
+
+  function lancerBourrasque() {
+    var el = $('decor-vent'), zone = el && el.querySelector('.bourrasque'), style = el && el.querySelector('#style-bourrasque');
+    if (!zone || !style || !animationsActives()) { return; }
+    var W = window.innerWidth, H = window.innerHeight, css = '', html = '', fin = 0, n = numeroBourrasque++, i;
+
+    // a) les feuilles posées s'envolent
+    var posees = el.querySelectorAll('.feuille');
+    for (i = 0; i < posees.length; i++) {
+      var f = posees[i], tilt = parseFloat((/rotate\(([-\d.]+)deg\)/.exec(f.getAttribute('style')) || [0, 0])[1]);
+      var nomE = 'envol' + n + '_' + i, dx = W * hasard(0.6, 1.1), dy = hasard(-160, 60), dureeE = hasard(2.5, 4.5), retardE = hasard(0, 1.5);
+      css += keyframes(nomE, [[0, 'translate3d(0,0,0) rotate(' + tilt + 'deg)', 1],
+        [35, 'translate3d(' + (dx * 0.25).toFixed(0) + 'px,' + (dy * 0.6 - 40).toFixed(0) + 'px,0) rotate(' + (tilt + 200) + 'deg)'],
+        [100, 'translate3d(' + dx.toFixed(0) + 'px,' + dy.toFixed(0) + 'px,0) rotate(' + (tilt + 620) + 'deg)', 0]]);
+      f.setAttribute('style', f.getAttribute('style').replace(/-webkit-animation:[^;]*;animation:[^;]*;/, '') + anim(nomE, dureeE, retardE, 'ease-in'));
+      f.className = 'feuille senvole';
+      fin = Math.max(fin, dureeE + retardE);
+    }
+
+    // b) feuilles qui traversent l'écran, sur trois plans (fond, milieu, premier plan)
+    var plans = [['loin', 4, 14, 20, 7, 9.5], ['milieu', 5, 26, 40, 4.5, 7], ['proche', 2, 62, 84, 2.4, 3.4]];
+    var k = 0;
+    for (var p = 0; p < plans.length; p++) {
+      var pl = plans[p];
+      for (i = 0; i < pl[1]; i++, k++) {
+        var taille = hasard(pl[2], pl[3]), duree = hasard(pl[4], pl[5]), retard = hasard(0, 3);
+        var nomT = 'traj' + n + '_' + k, nomR = 'rot' + n + '_' + k, c = TEINTES_FEUILLES[k % TEINTES_FEUILLES.length];
+        css += trajet(nomT, W, H) + tournoiement(nomR);
+        var dessin = k % 2 ? feuilleChene('fv' + n + '_' + k, c[0], c[1]) : feuilleErable('fv' + n + '_' + k, c[0], c[1]);
+        var tour = anim(nomR, duree, retard);
+        html += '<i class="volante ' + pl[0] + '" style="' + anim(nomT, duree, retard, 'ease-in-out') + '">' +
+                '<b class="ombre" style="width:' + taille.toFixed(0) + 'px;height:' + (taille * 1.08).toFixed(0) + 'px;' + tour + '">' + dessin + '</b>' +
+                '<b class="corps" style="width:' + taille.toFixed(0) + 'px;height:' + (taille * 1.08).toFixed(0) + 'px;' + tour + '">' + dessin + '</b></i>';
+        fin = Math.max(fin, duree + retard);
+      }
+    }
+
+    // c) filets de vent qui filent à travers l'écran
+    for (i = 0; i < 12; i++) {
+      var nomF = 'filet' + n + '_' + i, yF = hasard(0.05, 0.95) * H, lg = hasard(0.18, 0.4) * W, dF = hasard(0.9, 1.6), rF = hasard(0, 5);
+      css += keyframes(nomF, [[0, 'translate3d(' + (-lg).toFixed(0) + 'px,' + yF.toFixed(0) + 'px,0) rotate(-4deg)', 0], [15, 'translate3d(' + (0.1 * W).toFixed(0) +
+        'px,' + (yF - 6).toFixed(0) + 'px,0) rotate(-4deg)', 1], [100, 'translate3d(' + (1.1 * W).toFixed(0) + 'px,' + (yF - 30).toFixed(0) + 'px,0) rotate(-4deg)', 0]]);
+      html += '<i class="filet" style="width:' + lg.toFixed(0) + 'px;' + anim(nomF, dF, rF, 'ease-out') + '"></i>';
+      fin = Math.max(fin, dF + rF);
+    }
+
+    style.textContent = css;
+    zone.innerHTML = html;
+    el.className = 'en-cours';
+    clearTimeout(finBourrasque);
+    finBourrasque = setTimeout(function () {   // fin : plus aucune animation ; de nouvelles feuilles se posent ailleurs
+      el.className = '';
+      el.innerHTML = grandVent();
+    }, (fin + 0.5) * 1000);
+  }
+
   function programmerBourrasque(vent) {
     clearTimeout(minuterieBourrasque);
     if (!vent) { return; }
