@@ -10,7 +10,7 @@
 (function () {
   'use strict';
 
-  var LIEU_PAR_DEFAUT = { nom: 'Paris', lat: 48.8566, lon: 2.3522 };
+  var LIEU_PAR_DEFAUT = { nom: 'Versailles', lat: 48.8049, lon: 2.1204 };
   var RAFRAICHIR_MS = 15 * 60 * 1000;      // nouvelles prévisions toutes les 15 min
   var REESSAYER_MS = 2 * 60 * 1000;        // en cas d'échec réseau
   var RECHARGER_PAGE_MS = 6 * 3600 * 1000; // rechargement complet (évite les fuites mémoire)
