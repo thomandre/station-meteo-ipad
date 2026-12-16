@@ -510,12 +510,14 @@
       '<div class="soleil-disque"></div>';
   }
 
-  // Lens flare : reflets alignés du soleil (coin haut droit) vers le coin opposé, + traînée horizontale
+  // Lens flare : reflets alignés du soleil (coin haut droit) vers la gauche de l'écran, + traînée horizontale
   function lensFlare() {
     var W = window.innerWidth, H = window.innerHeight;
     var sx = W + 20, sy = 20;                  // centre du soleil
-    var cx = W / 2, cy = H / 2;                // centre de l'écran
-    // [position le long de l'axe (0 = soleil, 1 = centre), diamètre, couleur r,g,b, opacité du centre, du bord, forme]
+    // le dernier reflet (position 1.86) arrive à gauche, ~20 % au-dessus du coin bas gauche
+    var ex = W * 0.04, ey = H * 0.80;
+    var cx = sx + (ex - sx) / 1.86, cy = sy + (ey - sy) / 1.86;
+    // [position le long de l'axe (0 = soleil, 1.86 = point d'arrivée à gauche), diamètre, couleur r,g,b, opacité du centre, du bord, forme]
     var reflets = [
       [0.20, 80, '255,225,160', 0.10, 0.28, 'rond'],
       [0.40, 24, '255,200,120', 0.35, 0.45, 'rond'],
