@@ -593,21 +593,48 @@
     var term = (k > 0) === croissante ? 0 : 1;    // le terminateur bombe vers le côté éclairé (croissant) ou opposé (gibbeuse)
     var eclairee = 'M' + cx + ' ' + (cy - r) + ' A' + r + ' ' + r + ' 0 0 ' + ext + ' ' + cx + ' ' + (cy + r) +
                    ' A' + rx.toFixed(1) + ' ' + r + ' 0 0 ' + term + ' ' + cx + ' ' + (cy - r) + ' Z';
-    // « mers » lunaires et cratères (positions relatives au rayon, à peu près celles de la face visible)
-    var mers = [[-0.30, -0.35, 0.30, 0.22], [0.15, -0.30, 0.22, 0.18], [0.30, 0.05, 0.20, 0.25], [-0.10, 0.10, 0.34, 0.20],
-                [-0.45, 0.15, 0.18, 0.26], [0.05, 0.45, 0.16, 0.10]];
-    var cratères = [[0.10, 0.62, 0.07], [-0.55, -0.10, 0.05], [0.55, -0.45, 0.05], [-0.20, 0.55, 0.04], [0.62, 0.35, 0.04]];
-    var detail = '', i;
+    // Face visible de la lune (vue de l'hémisphère nord), coordonnées relatives au rayon : x vers la droite, y vers le bas.
+    // Chaque mer est une union de quelques ellipses : [cx, cy, rx, ry, rotation°]
+    var mers = [
+      [[-0.56, -0.10, 0.22, 0.42, 12], [-0.68, 0.18, 0.14, 0.22, -10], [-0.45, 0.10, 0.12, 0.20, 0]],   // Océan des Tempêtes
+      [[-0.30, -0.42, 0.28, 0.22, -8], [-0.16, -0.30, 0.12, 0.10, 0]],                                    // mer des Pluies
+      [[0.17, -0.38, 0.15, 0.15, 0]],                                                                     // mer de la Sérénité
+      [[0.32, -0.08, 0.20, 0.15, 20], [0.22, 0.02, 0.10, 0.08, 0]],                                       // mer de la Tranquillité
+      [[0.70, -0.30, 0.11, 0.085, 0]],                                                                    // mer des Crises
+      [[0.56, 0.16, 0.10, 0.17, 15]],                                                                     // mer de la Fécondité
+      [[0.34, 0.30, 0.08, 0.09, 0]],                                                                      // mer du Nectar
+      [[-0.17, 0.36, 0.17, 0.12, 10], [-0.05, 0.30, 0.08, 0.06, 0]],                                      // mer des Nuées
+      [[-0.50, 0.40, 0.09, 0.085, 0]],                                                                    // mer des Humeurs
+      [[-0.05, -0.70, 0.42, 0.065, -4]],                                                                  // mer du Froid
+      [[0.04, -0.14, 0.08, 0.06, 0]]                                                                      // mer des Vapeurs / golfe du Centre
+    ];
+    var detail = '', i, j;
+    function X(v) { return (cx + v * r).toFixed(2); }
+    function Y(v) { return (cy + v * r).toFixed(2); }
     for (i = 0; i < mers.length; i++) {
-      var m = mers[i];
-      detail += '<ellipse cx="' + (cx + m[0] * r).toFixed(1) + '" cy="' + (cy + m[1] * r).toFixed(1) + '" rx="' + (m[2] * r).toFixed(1) +
-                '" ry="' + (m[3] * r).toFixed(1) + '" fill="#9c9a90" fill-opacity="0.26"/>';
+      for (j = 0; j < mers[i].length; j++) {
+        var m = mers[i][j];
+        detail += '<ellipse cx="' + X(m[0]) + '" cy="' + Y(m[1]) + '" rx="' + (m[2] * r).toFixed(2) + '" ry="' + (m[3] * r).toFixed(2) +
+                  '" transform="rotate(' + m[4] + ' ' + X(m[0]) + ' ' + Y(m[1]) + ')"/>';
+      }
     }
+    detail = '<g fill="#7e7b72" fill-opacity="0.55" filter="url(#flou-lune)">' + detail + '</g>';
+    // cratères brillants avec leurs rayons : [cx, cy, rayon, nombre de rayons, longueur des rayons]
+    var cratères = [[-0.12, 0.72, 0.035, 14, 0.75], [-0.30, -0.04, 0.04, 9, 0.28], [-0.53, -0.08, 0.025, 7, 0.18], [-0.70, -0.36, 0.022, 0, 0]];
+    var rayons = '', points = '';
     for (i = 0; i < cratères.length; i++) {
       var c = cratères[i];
-      detail += '<circle cx="' + (cx + c[0] * r).toFixed(1) + '" cy="' + (cy + c[1] * r).toFixed(1) + '" r="' + (c[2] * r).toFixed(1) +
-                '" fill="#c9c4b4" stroke="#fffdf4" stroke-opacity="0.6" stroke-width="0.6"/>';
+      for (j = 0; j < c[3]; j++) {
+        var ang = (j / c[3]) * 2 * Math.PI + hasard(-0.2, 0.2), lr = c[4] * hasard(0.5, 1.1);
+        rayons += '<line x1="' + X(c[0]) + '" y1="' + Y(c[1]) + '" x2="' + X(c[0] + lr * Math.cos(ang)) + '" y2="' + Y(c[1] + lr * Math.sin(ang)) + '"/>';
+      }
+      points += '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r * 1.8).toFixed(2) + '" fill="#ffffff" fill-opacity="0.35"/>' +
+                '<circle cx="' + X(c[0]) + '" cy="' + Y(c[1]) + '" r="' + (c[2] * r).toFixed(2) + '" fill="#fffef6"/>';
     }
+    // Platon : petit cratère sombre au bord de la mer des Pluies
+    points += '<ellipse cx="' + X(-0.10) + '" cy="' + Y(-0.66) + '" rx="' + (0.045 * r).toFixed(2) + '" ry="' + (0.03 * r).toFixed(2) + '" fill="#77756d" fill-opacity="0.7"/>';
+    detail += '<g stroke="#fffdf2" stroke-opacity="0.38" stroke-width="' + (r * 0.016).toFixed(2) + '" stroke-linecap="round">' + rayons + '</g>' + points +
+              '<rect x="' + (cx - r) + '" y="' + (cy - r) + '" width="' + (2 * r) + '" height="' + (2 * r) + '" filter="url(#relief-lune)" opacity="0.3"/>';
     var t = 4 * r;
     return '<svg class="lune" width="' + (2 * t) + '" height="' + (2 * t) + '" style="left:' + (cx - t) + 'px;top:' + (cy - t) +
       'px" viewBox="' + (cx - t) + ' ' + (cy - t) + ' ' + (2 * t) + ' ' + (2 * t) + '"><defs>' +
@@ -616,9 +643,11 @@
       '<radialGradient id="sol-lune" cx="0.45" cy="0.42" r="0.62"><stop offset="0" stop-color="#ffffff"/>' +
       '<stop offset="0.75" stop-color="#f6f2e6"/><stop offset="1" stop-color="#d6d0bf"/></radialGradient>' +
       '<clipPath id="part-eclairee"><path d="' + eclairee + '"/></clipPath>' +
-      '<filter id="flou-lune"><feGaussianBlur stdDeviation="' + (r * 0.05).toFixed(2) + '"/></filter></defs>' +
+      '<filter id="flou-lune"><feGaussianBlur stdDeviation="' + (r * 0.012).toFixed(2) + '"/></filter>' +
+      '<filter id="relief-lune" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="' + (6 / r).toFixed(3) +
+      '" numOctaves="3" seed="3"/><feColorMatrix values="0 0 0 0 0.45  0 0 0 0 0.44  0 0 0 0 0.40  0 0 0 2 -0.9"/></filter></defs>' +
       '<circle cx="' + cx + '" cy="' + cy + '" r="' + t + '" fill="url(#halo-lune)"/>' +
-      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#3a4666" fill-opacity="0.32"/>' +      // lumière cendrée, très discrète
+      '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="#3a4666" fill-opacity="0.2"/>' +       // lumière cendrée, très discrète
       '<g clip-path="url(#part-eclairee)"><circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="url(#sol-lune)"/>' +
       '<g filter="url(#flou-lune)">' + detail + '</g></g></svg>';
   }
@@ -1149,7 +1178,7 @@
     };
     calque('decor').innerHTML = decors[fond] ? decors[fond]() : '';
     // devant les blocs : le lens flare (soleil) ou la lune (nuit), dans la zone vide à droite de la carte « Demain »
-    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 95, 170, 34) : '');
+    calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 100, 168, 40) : '');
     calque('decor-vent').innerHTML = vent ? grandVent() : '';
     programmerAnimations(fond, vent);
   }
