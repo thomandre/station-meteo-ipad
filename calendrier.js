@@ -166,7 +166,7 @@
   function afficherConfettis(oui) {
     if (!oui) { posees = []; dessinerPosees(); return; }
     if (!posees.length) {   // une seule fois : ils ne doivent pas sauter à chaque rafraîchissement du bandeau
-      for (var i = 0; i < 55; i++) {
+      for (var i = 0; i < 90; i++) {
         posees.push({ x: Math.random() * 100, y: Math.pow(Math.random(), 3.2) * 100,   // surtout en haut, autour du bandeau
           l: 5 + Math.random() * 6, rond: Math.random() < 0.3, coul: COULEURS[i % COULEURS.length],
           rot: Math.floor(Math.random() * 180), op: 0.55 + Math.random() * 0.4 });
@@ -264,7 +264,7 @@
     }
 
     // 2. la salve jaillit du bandeau ; la plupart se posent en redescendant, surtout en haut
-    var nb = leger ? 32 : 60;
+    var nb = leger ? 50 : 110;
     for (i = 0; i < nb; i++) {
       c = { l: hasard(5, 11), rond: Math.random() < 0.28, coul: COULEURS[i % COULEURS.length],
             rot: Math.floor(hasard(0, 180)), op: hasard(0.55, 0.95) };
