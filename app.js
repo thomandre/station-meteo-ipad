@@ -15,8 +15,8 @@
   var REESSAYER_MS = 2 * 60 * 1000;        // en cas d'échec réseau
   var RECHARGER_PAGE_MS = 6 * 3600 * 1000; // rechargement complet (évite les fuites mémoire)
   var CLE_CACHE = 'meteo-cache-v1';
-  var RAFALES_VENTEUX = 50;   // km/h : journée signalée en jaune
-  var RAFALES_FORT = 80;      // km/h : en orange
+  var VENT_VENTEUX = 28;      // km/h de vent moyen (15 nœuds) : journée signalée en jaune
+  var VENT_FORT = 46;         // km/h (25 nœuds) : en orange
 
   var JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
   var JOURS_COURTS = ['dim.', 'lun.', 'mar.', 'mer.', 'jeu.', 'ven.', 'sam.'];
@@ -207,12 +207,12 @@
       '</div>';
   }
 
-  // Journée venteuse : icône + rafales max, sinon rien (la ligne garde sa hauteur)
+  // Journée venteuse : icône + vent moyen max, sinon rien (la ligne garde sa hauteur)
   function ventDuJour(j, k) {
-    var rafales = j.wind_gusts_10m_max ? Math.round(j.wind_gusts_10m_max[k]) : 0;
-    if (rafales < RAFALES_VENTEUX) { return '&nbsp;'; }
-    var classe = rafales >= RAFALES_FORT ? 'fort' : 'venteux';
-    return '<span class="' + classe + '">' + iconeVent() + rafales + ' km/h</span>';
+    var vent = Math.round(j.wind_speed_10m_max[k]);
+    if (vent < VENT_VENTEUX) { return '&nbsp;'; }
+    var classe = vent >= VENT_FORT ? 'fort' : 'venteux';
+    return '<span class="' + classe + '">' + iconeVent() + vent + ' km/h</span>';
   }
 
   function afficherSemaine(j) {
