@@ -241,7 +241,38 @@ h2 .legende .barre {
 @media (orientation: portrait) {
   #jours-principaux { flex-direction: column; }
   #bloc-horaire { min-height: 220px; }
+  .carte { flex: 0 0 auto; }   /* sinon, en colonne, les cartes s'écrasent à hauteur nulle */
   .carte + .carte { margin-left: 0; margin-top: 14px; }
+}
+
+/* Téléphone (ou fenêtre étroite) : en-tête sur deux lignes, cartes plus petites, les 7 jours en liste */
+@media (max-width: 600px) {
+  body { padding: 10px 12px 12px; }
+  #entete { flex-wrap: wrap; align-items: center; margin-bottom: 10px; }
+  #lieu { font-size: 22px; }
+  #etat { font-size: 13px; margin-left: auto; }
+  #reglages-btn { width: 34px; height: 34px; margin-left: 10px; }
+  #annivs { -webkit-box-ordinal-group: 4; order: 3; flex: 1 1 100%; margin: 8px 0 0; font-size: 16px; white-space: normal; }
+  #jours-principaux { margin-bottom: 10px; }
+  .carte { padding: 10px 14px 12px; }
+  .carte + .carte { margin-top: 10px; }
+  .carte .icone { font-size: 56px; margin-right: 14px; }
+  .carte .titre { font-size: 16px; }
+  .carte .temps { font-size: 15px; margin-bottom: 2px; }
+  .carte .minmax { font-size: 44px; }
+  .carte .pluie-resume { font-size: 15px; white-space: normal; }
+  .carte .details { font-size: 14px; }
+  #bloc-horaire { min-height: 200px; margin-bottom: 10px; padding: 8px 8px 2px; }
+  h2 .legende { font-size: 13px; }
+  #semaine { flex-direction: column; padding: 2px 14px; }
+  .jour { display: flex; align-items: center; text-align: left; padding: 5px 0; }
+  .jour + .jour { border-left: 0; border-top: 1px solid #222d42; }
+  .jour .nom { flex: 0 0 64px; font-size: 15px; }
+  .jour .ico { flex: 0 0 38px; font-size: 24px; margin: 0; }
+  .jour .temps-jour { flex: 0 0 78px; font-size: 19px; margin: 0; }
+  .jour .sep { margin: 0 3px; }
+  .jour .pluie { flex: 1 1 auto; font-size: 14px; margin: 0; }
+  .jour .vent-jour { flex: 0 0 auto; font-size: 13px; margin: 0; }
 }
 
 /* --- Décors météo fixes (aucune animation) --- */

@@ -325,14 +325,15 @@
     }
     // heures de lever / coucher, en petit, côté jour
     function hm(t) { return (+t.slice(11, 13)) + 'h' + t.slice(14, 16); }
+    var etroit = xMax - xMin < 500;   // téléphone : « ↑8h47 » au lieu de « lever 8h47 »
     for (j = 0; j < d.sunrise.length; j++) {
       var xl = xt(d.sunrise[j]), xc = xt(d.sunset[j]);
       if (xl > xMin + 30 && xl < xMax - 60) {
-        s += '<text x="' + (xl + 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860">lever ' +
+        s += '<text x="' + (xl + 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860">' + (etroit ? '↑' : 'lever ') +
              hm(d.sunrise[j]) + '</text>';
       }
       if (xc > xMin + 60 && xc < xMax - 30) {
-        s += '<text x="' + (xc - 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860" text-anchor="end">coucher ' +
+        s += '<text x="' + (xc - 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860" text-anchor="end">' + (etroit ? '↓' : 'coucher ') +
              hm(d.sunset[j]) + '</text>';
       }
     }
