@@ -118,7 +118,7 @@
       '&timezone=auto&forecast_days=9' +   // aujourd'hui, demain + 7 jours
       '&hourly=temperature_2m,precipitation_probability,precipitation,weather_code,is_day' +
       '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,' +
-      'precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max';
+      'precipitation_probability_max,wind_speed_10m_max,wind_gusts_10m_max,sunrise,sunset';
   }
 
   // ---------- Affichage ----------
@@ -246,6 +246,49 @@
     return 0;
   }
 
+  // Minutes entre deux heures locales "AAAA-MM-JJTHH:MM" (calcul en UTC pour éviter les décalages)
+  function minutesEntre(a, b) {
+    function ms(t) { return Date.UTC(+t.slice(0, 4), +t.slice(5, 7) - 1, +t.slice(8, 10), +t.slice(11, 13), +t.slice(14, 16)); }
+    return (ms(b) - ms(a)) / 60000;
+  }
+
+  // Fond sombre pour la nuit, d'après les vraies heures de lever et de coucher du soleil
+  function dessinerNuits(donnees, debut, xMin, xMax, pas, yHaut, yBas) {
+    var d = donnees.daily;
+    if (!d.sunrise || !d.sunset) { return ''; }
+    var t0 = donnees.hourly.time[debut];
+    function xt(t) { return xMin + minutesEntre(t0, t) / 60 * pas; }
+    function borne(v) { return Math.max(xMin, Math.min(xMax, v)); }
+
+    // nuits : [coucher du jour j, lever du jour j+1], plus la nuit avant le premier lever
+    var nuits = [[-1e9, xt(d.sunrise[0])]];
+    for (var j = 0; j < d.sunset.length; j++) {
+      nuits.push([xt(d.sunset[j]), j + 1 < d.sunrise.length ? xt(d.sunrise[j + 1]) : 1e9]);
+    }
+    var s = '';
+    for (var k = 0; k < nuits.length; k++) {
+      var a = borne(nuits[k][0]), b = borne(nuits[k][1]);
+      if (b - a > 1) {
+        s += '<rect x="' + a + '" y="' + yHaut + '" width="' + (b - a) + '" height="' + (yBas - yHaut) +
+             '" fill="#070c18" fill-opacity="0.55"/>';
+      }
+    }
+    // heures de lever / coucher, en petit, côté jour
+    function hm(t) { return (+t.slice(11, 13)) + 'h' + t.slice(14, 16); }
+    for (j = 0; j < d.sunrise.length; j++) {
+      var xl = xt(d.sunrise[j]), xc = xt(d.sunset[j]);
+      if (xl > xMin + 30 && xl < xMax - 60) {
+        s += '<text x="' + (xl + 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860">lever ' +
+             hm(d.sunrise[j]) + '</text>';
+      }
+      if (xc > xMin + 60 && xc < xMax - 30) {
+        s += '<text x="' + (xc - 5) + '" y="' + (yHaut + 13) + '" font-size="12" fill="#e0b860" text-anchor="end">coucher ' +
+             hm(d.sunset[j]) + '</text>';
+      }
+    }
+    return s;
+  }
+
   // Courbe de température + barres de probabilité de pluie, en SVG fait main
   function afficherGraphique(donnees) {
     var conteneur = $('graphique');
@@ -260,7 +303,7 @@
 
     var gauche = 22, droite = 22;
     var hautIcones = 34;            // rangée d'icônes en haut
-    var hautValeurs = 26;           // place pour les valeurs au-dessus de la courbe
+    var hautValeurs = 40;           // place pour les valeurs au-dessus de la courbe (et lever/coucher)
     var basHeures = 24;             // libellés des heures en bas
     var hautPluie = Math.max(30, Math.round(H * 0.2));
     var yHautCourbe = hautIcones + hautValeurs;
@@ -285,6 +328,8 @@
       '<stop offset="0" stop-color="#ffb86b" stop-opacity="0.35"/>' +
       '<stop offset="1" stop-color="#ffb86b" stop-opacity="0"/>' +
       '</linearGradient></defs>';
+
+    s += dessinerNuits(donnees, debut, x(0), x(n - 1), pas, hautIcones, yBasPluie);
 
     // Séparateurs de minuit
     for (i = 1; i < n; i++) {
