@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Météo">
   <title>Météo maison</title>
-  <link rel="stylesheet" href="style.css?v=55">
+  <link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
   <header id="entete">
@@ -71,14 +71,20 @@
       <ul id="r-liste"></ul>
       <p class="note">Ces informations restent sur cet iPad et ne sont envoyées nulle part.</p>
 
+      <h4>Animations</h4>
+      <div class="segments" id="r-animations">
+        <button data-val="oui">Activées</button><button data-val="non">Désactivées</button>
+      </div>
+      <div class="note">Bourrasques de vent animées quelques secondes de temps en temps. À désactiver si l’iPad chauffe ou rame.</div>
+
       <h4>Application</h4>
       <div class="ligne"><button id="r-recharger">Recharger la page</button></div>
       <div class="note">La page se met à jour seule : météo toutes les 15 min, nouvelle version de l’application dans les 20 min.</div>
     </div>
   </div>
 
-  <script src="app.js?v=55"></script>
-  <script src="saints.js?v=55"></script>
-  <script src="calendrier.js?v=55"></script>
+  <script src="app.js?v=57"></script>
+  <script src="saints.js?v=57"></script>
+  <script src="calendrier.js?v=57"></script>
 </body>
 </html>

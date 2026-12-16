@@ -198,6 +198,7 @@
   function ouvrir() {
     $('r-ville').value = lire(CLE_VILLE, '') || '';
     marquerActif($('r-saints'), modeSaints());
+    marquerActif($('r-animations'), lire('meteo-animations', 'oui') === 'non' ? 'non' : 'oui');
     afficherListe();
     $('reglages').className = '';
   }
@@ -252,6 +253,12 @@
   $('r-recharger').addEventListener('click', function () { window.location.reload(); });
   $('r-ajouter').addEventListener('click', ajouter);
   $('r-ville-ok').addEventListener('click', enregistrerVille);
+  $('r-animations').addEventListener('click', function (e) {
+    var v = valeurTouchee(e);
+    if (!v) { return; }
+    ecrire('meteo-animations', v);
+    marquerActif($('r-animations'), v);
+  });
   $('r-saints').addEventListener('click', function (e) {
     var v = valeurTouchee(e);
     if (!v) { return; }

@@ -727,6 +727,17 @@
                 (erable ? feuilleErable('fe' + (n++), c[0], c[1]) : feuilleChene('fe' + (n++), c[0], c[1])) + '</i>';
       }
     }
+    // bourrasque animée (jouée de temps en temps, voir lancerBourrasque) : feuilles qui traversent l'écran
+    var volantes = '';
+    for (i = 0; i < 7; i++) {
+      var tv = hasard(26, 40), cv = teintes[i % teintes.length];
+      volantes += '<i class="volante vole' + (i % 3 + 1) + '" style="top:' + hasard(8, 85).toFixed(0) + '%;-webkit-animation-delay:' +
+                  hasard(0, 3).toFixed(1) + 's;animation-delay:' + hasard(0, 3).toFixed(1) + 's;-webkit-animation-duration:' +
+                  hasard(4.5, 7).toFixed(1) + 's;animation-duration:' + hasard(4.5, 7).toFixed(1) + 's"><b style="width:' + tv.toFixed(0) +
+                  'px;height:' + (tv * 1.08).toFixed(0) + 'px;-webkit-animation-duration:' + hasard(1.6, 3).toFixed(1) + 's;animation-duration:' +
+                  hasard(1.6, 3).toFixed(1) + 's">' + (i % 2 ? feuilleChene('fv' + i, cv[0], cv[1]) : feuilleErable('fv' + i, cv[0], cv[1])) + '</b></i>';
+    }
+    html += '<div class="bourrasque">' + volantes + '</div>';
     return html;
   }
 
@@ -798,6 +809,32 @@
     return html;
   }
 
+  // ----- Animations ponctuelles : une bourrasque de ~8 s toutes les 1 à 2 minutes, puis plus rien -----
+  function animationsActives() {
+    var reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var choix = null;
+    try { choix = JSON.parse(localStorage.getItem('meteo-animations')); } catch (e) { /* ignoré */ }
+    return choix !== 'non' && !reduit;
+  }
+  var minuterieBourrasque = null;
+  function lancerBourrasque() {
+    var el = $('decor-vent');
+    if (!el || !animationsActives() || !el.querySelector('.bourrasque')) { return; }
+    el.className = '';
+    void el.offsetWidth;                 // force le redémarrage des animations CSS
+    el.className = 'en-cours';
+    setTimeout(function () { el.className = ''; }, 11000);   // fin : plus aucune animation en cours
+  }
+  function programmerBourrasque(vent) {
+    clearTimeout(minuterieBourrasque);
+    if (!vent) { return; }
+    minuterieBourrasque = setTimeout(function suivante() {
+      lancerBourrasque();
+      minuterieBourrasque = setTimeout(suivante, hasard(60, 120) * 1000);
+    }, 2500);
+  }
+  window.lancerBourrasque = lancerBourrasque;   // pour les essais
+
   // Choisit le décor selon le temps de l'heure en cours. ?effet=… force un décor (pour les essais).
   function effetsMeteo(donnees) {
     var force = (location.search.match(/effet=([a-z]+)/) || [])[1];
@@ -847,6 +884,7 @@
     // devant les blocs : le lens flare (soleil) ou la lune (nuit), dans la zone vide à droite de la carte « Demain »
     calque('reflets').innerHTML = fond === 'soleil' ? lensFlare() : (fond === 'nuit' ? lune(window.innerWidth - 95, 170, 34) : '');
     calque('decor-vent').innerHTML = vent ? grandVent() : '';
+    programmerBourrasque(vent);
   }
 
   var dernieresDonnees = null;

@@ -40,6 +40,8 @@ Selon le temps qu'il fait à l'heure en cours, l'écran prend un décor **fixe**
 
 Les cartes Aujourd'hui / Demain affichent aussi « 🧊 Risque de verglas » et « ⚡ Orages » quand c'est prévu.
 
+Par grand vent, une **bourrasque animée** (feuilles qui traversent l'écran en tournoyant) passe toutes les 1 à 2 minutes pendant quelques secondes, puis tout s'arrête : l'iPad ne travaille que brièvement. Les animations se coupent dans les réglages ⚙︎ (« Animations : désactivées »).
+
 Pour voir un décor sans attendre la météo, ajouter à l'adresse `&effet=` suivi de `neige`, `pluie`, `soleil`, `verglas`, `orage`, `brouillard`, `nuit`, `dore`, `arc` ou `vent`.
 
 ## Aperçus au mur (simulation 2D)
